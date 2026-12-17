@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SKYBREAK • YVZ Volleyball</title>
+<link rel="preload" href="cover.webp" as="image">
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#030815;display:grid;place-items:center;height:100dvh;color:white;font: bold 2cqw Arial}main{width:min(100vw,177.77dvh);aspect-ratio:16/9;position:relative;overflow:hidden;container-type:inline-size;background:#081422}canvas,section,article{position:absolute;inset:0;width:100%;height:100%}section{background:linear-gradient(90deg,#040917 0%,#040917aa 30%,transparent 63%),url(cover.webp) center/cover;padding:6cqw}h1{font:italic 1000 8.2cqw/.85 Arial;letter-spacing:-.65cqw;margin:3cqw 0 1cqw;transform:skew(-6deg)}b{color:#52ffbf}small{letter-spacing:.35cqw;font-size:1.1cqw}p{font:1.55cqw/1.45 Arial;width:35cqw;color:#e1eafa;min-height:5cqw}button{font:italic 900 1.65cqw Arial;background:#102139e8;border:1px solid #ffffff50;color:white;transform:skew(-9deg);padding:1.25cqw 2cqw;cursor:pointer;margin:.3cqw}button:hover,button:active,.go{background:#54ffc0;color:#021829}.go{min-width:21cqw}article{background:#060b18;display:grid;place-content:center;text-align:center;animation:fade .4s 1.4s forwards}i{height:.35cqw;background:#54ffc0;animation:load 1.35s forwards;margin:2cqw 0}@keyframes load{from{width:0}to{width:100%}}@keyframes fade{to{opacity:0;visibility:hidden}}nav{position:absolute;bottom:2%;left:2%;right:2%;display:flex;align-items:center}#act{margin-left:auto}#pause{position:absolute;right:2%;top:2%}[hidden]{display:none}
+body{height:100vh;height:100dvh;overflow:hidden}main{width:min(100vw,177.77vh);width:min(100vw,177.77dvh);font:700 1.55cqw Arial}
+#gate{background:linear-gradient(90deg,#030716 0%,#03071699 43%,transparent 76%),url(cover.webp) center/cover;animation:none;text-align:left;display:block;padding:13cqw 6cqw}
+#gate[hidden]{display:none}
+#gate h1{margin-bottom:4cqw}
+#gate button{display:block;margin:2cqw 0}
+button{padding:1.15cqw 1.7cqw;font-size:1.45cqw;letter-spacing:.03cqw}
+button:disabled{opacity:.47;pointer-events:none}
+button:focus-visible{outline:3px solid gold}
+#menu{padding:5cqw;background-image:linear-gradient(90deg,#030717 3%,#030717bf 40%,transparent 70%),url(cover.webp)}
+#menu h1{margin:2.6cqw 0 2cqw}
+#menu p{margin:1.25cqw 0;min-height:5.4cqw;width:40cqw;font-size:1.45cqw}
+#menu .go{font-size:1.75cqw;min-width:19cqw}
+#menu .top{position:absolute;right:3%;top:4%;font-size:1.2cqw}
+#menu .mode{margin-top:2.1cqw}
+#menu .active{border-color:#54ffc0;color:#54ffc0}
+#menu.manager{background:radial-gradient(ellipse at 50% 80%,#15304a,#070e1c);padding:3cqw 5cqw}
+#menu.manager h1{font-size:4.7cqw;letter-spacing:-.32cqw;margin:1cqw 0 1.6cqw}
+.cards{display:flex;gap:1.8cqw}
+.cards button{width:28cqw;height:31cqw;background:linear-gradient(155deg,#274362,#08142b 75%);transform:none;overflow:hidden;position:relative;padding:0;text-align:left}
+.cards button:hover,.cards button.selected{color:white;border:2px solid #54ffc0;background:linear-gradient(155deg,#267567,#08142b 75%)}
+.cards span{position:absolute;bottom:0;left:0;right:0;padding:3cqw 1.4cqw 1.2cqw;background:linear-gradient(transparent,#071321 30%);line-height:1.55}
+.cards strong{font-size:2.1cqw}
+.cards canvas{height:83%;object-fit:contain}
+.cards em{position:absolute;left:1cqw;top:1cqw;background:#071321;padding:.4cqw .8cqw}
+#menu.manager p{width:60cqw;min-height:0;display:inline-block}
+#menu.manager .go{float:right;margin-top:1.5cqw}
+nav{bottom:1.8%}nav button{height:5.5cqw;min-width:6cqw;padding:.6cqw 1cqw;font-size:1.6cqw}
+#act{min-width:18cqw}#alt{margin-left:auto}#alt+#act{margin-left:.7cqw}
+#exit{position:absolute;top:2%;left:2%}
+#skip{position:absolute;right:1%;top:8%}
+@media(orientation:portrait){main{transform:rotate(90deg);width:min(100dvh,177.77vw)}body{display:flex;align-items:center;justify-content:center}main{flex:none}}
+</style><main>
+<canvas id="court" width=1440 height=810></canvas>
+<div id=hud hidden><button id=pause onclick="freeze()">Ⅱ</button><button id=exit onclick="home()">MENU</button>
+<nav><button id=l>◀ A</button><button id=r>D ▶</button><button id=assist onclick="toggleRun()">AUTO</button>
+<button id=alt onclick="other()">FLOAT</button><button id=act class=go onclick="hit()">TOSS</button></nav></div>
+<section id=menu hidden></section>
+<article id=gate><small><b>YVZ</b>　 /　 VOLLEYBALL　 3 × 3</small><h1>SKY<b>BREAK</b></h1>
+<button class=go onclick="launch()">▶　 START WITH SOUND</button><button onclick="skipIntro()">ENTER SILENTLY</button></article>
+<button id=skip hidden onclick="skipIntro()">SKIP　›</button>
+</main><script src="game.js"></script></html>
