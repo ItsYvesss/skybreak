@@ -1,0 +1,31 @@
+#menu button.skillsBtn,#skillHUD{border-color:#ffcf47;color:#ffda67;background:#181e2df5}
+#menu button.skillsBtn:hover,#skillHUD:hover{color:#081526;background:#ffcf47}
+#skillHUD{position:absolute;top:2%;left:12%;padding:1.15cqw 1.2cqw;font-size:1.35cqw}
+#menu.manager.skills{background:linear-gradient(110deg,#071325 47%,#0c2b40);padding:3.3cqw 5cqw}
+#menu.skills h1{margin:1.2cqw 0 1.5cqw;font-size:5cqw}
+#menu.skills .top{z-index:1}
+.skills .balance,.skills .stat,.steps,.skills .measure,.unlock,.spend{width:41cqw}
+.balance{display:flex;align-items:center;color:#d0e3f4;font:1.32cqw Arial;gap:1.3cqw}
+.balance strong{background:#ffcf47;color:#071325;padding:.6cqw 1.25cqw;transform:skew(-9deg);font:italic 900 1.65cqw Arial}
+.stat,.unlock{font:italic 900 1.85cqw Arial}
+.skills .stat{display:flex;justify-content:space-between;margin-top:2.6cqw}
+.stat em,.measure span{color:#8da1bb}
+.steps{display:flex;gap:.6cqw;margin:1.05cqw 0;transform:skew(-18deg)}
+.steps div{flex:1;height:1.2cqw;background:#283e59}
+.steps .lit{background:#54ffc0;box-shadow:0 0 1cqw #54ffc042}
+.steps div:last-child{border:1px solid #ffcf47}
+.steps .lit:last-child{background:#ffcf47}
+.measure{font:italic 900 2.7cqw Arial}
+.measure span,.measure b{margin-left:1.1cqw}
+.unlock{margin:1.85cqw 0;padding:1.25cqw 1.5cqw;background:linear-gradient(90deg,#362e28,#151d2b);border-left:.34cqw solid #ffcf47;box-sizing:border-box}
+.unlock strong,.unlock span{color:#ffcf47}
+.unlock span{float:right;font-size:1.28cqw;margin-top:.28cqw;letter-spacing:.09cqw}
+.unlock.lit{background:linear-gradient(95deg,#534125,#21232a)}
+.unlock div{font:1.42cqw/1.4 Arial;color:#e3ecfc;margin-top:.62cqw}
+.spend{display:flex;gap:.75cqw}
+#menu.manager .spend button{font-size:1.54cqw;min-width:0;flex:1;margin:0;padding:1.25cqw .5cqw}
+#menu.manager .spend button.go{flex:1.24}
+.saveState{margin-top:1cqw;color:#b4cadf;font-size:1.17cqw}
+.showcase{position:absolute;right:4.85cqw;width:44cqw;top:9.7cqw;height:41.25cqw;overflow:hidden;border-left:.2cqw solid #52ffbf;background:linear-gradient(0deg,#061328 2%,#03233eca 20%,#08172c77),url(arena.webp) center/cover;clip-path:polygon(0 0,100% 0,100% 93%,93% 100%,0 100%)}
+.showcase button{position:absolute;bottom:1.2cqw;right:2.5cqw;background:#ffcf47;color:#071325;font-size:1.2cqw;padding:.84cqw 1cqw}
+.showcase span{position:absolute;left:1.6cqw;top:1.5cqw;font-size:1.1cqw;letter-spacing:.2cqw}
