@@ -55,9 +55,76 @@ function skipIntro(){opening=false;music.pause();gate.hidden=skip.hidden=true;ho
 const squad=['YVZ','KAI','REI'],nums=[10,7,11],roles=['ACE','SETTER','DEFENDER']
 let lineup=[0,1,2],tut=false,practice=0,waiting=false,outcome='',locked=false,serveHit=false,move=0,slide=0,hint='',slow=false
 try{let a=JSON.parse(localStorage.skyTeam);if(a?.slice().sort().join()==='0,1,2')lineup=a}catch{}
+// YVZ tutorial • ElevenLabs Liam (TX3LPaxmHKxFdv7VOQHJ)
+// yvz-coach.mp3 • take tGAg4xeKNpTvDzGoytfn. Each range ends in a pause.
+const lines={
+ hello:[0,4.42], toss:[4.65,7.85], jump:[8,8.96], swing:[9.13,10.07],
+ dig:[10.23,13.67], approach:[13.83,15.72], spike:[15.86,16.81],
+ block:[16.96,19.02], finish:[19.12,21.86]
+}
+let coachBuffer,coachSource,coachLine='',coachToken=0,coachMuted=false
+try{coachMuted=localStorage.skyCoach==='off'}catch{}
+function openAudio(){
+ try{audio??=new AudioContext();if(audio.state!=='running')audio.resume().catch(()=>{})}catch{audio=null}
+}
+function voiceButtons(){
+ const panel=document.getElementById('coach')
+ panel.hidden=!coachLine
+ let toggle=panel.querySelector('.voice')
+ toggle.textContent=coachMuted?'VOICE OFF':'VOICE ON'
+ toggle.setAttribute('aria-pressed',String(!coachMuted))
+ panel.querySelector('.again').disabled=paused
+}
+function stopLine(clear=true){
+ ++coachToken
+ if(coachSource){coachSource.stop();coachSource=null}
+ if(clear){coachLine='';voiceButtons()}
+}
+async function say(key){
+ stopLine(false)
+ coachLine=key
+ voiceButtons()
+ if(!key||coachMuted||paused||!audio)return
+ const token=coachToken
+ document.querySelector("#coach .again").textContent="↻ REPLAY"
+ try{
+  coachBuffer??=fetch('yvz-coach.mp3').then(response=>{
+   if(!response.ok)throw Error('Voice download failed')
+   return response.arrayBuffer()
+  }).then(bytes=>audio.decodeAudioData(bytes))
+  const buffer=await coachBuffer
+  if(token!==coachToken)return
+  const [from,to]=lines[key]
+  const source=audio.createBufferSource()
+  source.buffer=buffer
+  source.connect(audio.destination)
+  source.onended=()=>{if(coachSource===source)coachSource=null}
+  coachSource=source
+  source.start(0,from,to-from)
+ }catch{
+  coachBuffer=null
+  if(token===coachToken)document.querySelector('#coach .again').textContent='↻ RETRY'
+ }
+}
+function toggleVoice(){
+ coachMuted=!coachMuted
+ try{localStorage.skyCoach=coachMuted?'off':'on'}catch{}
+ openAudio();say(coachLine)
+}
+function repeatVoice(){
+ if(!coachLine||paused)return
+ if(coachMuted)return toggleVoice()
+ openAudio();say(coachLine)
+}
+function practiceLine(){
+ if(phase==='toss')return nextAction()==='JUMP'?'jump':'swing'
+ if(phase==='spike')return nextAction()==='JUMP'?'approach':'spike'
+ return phase
+}
+
 function home(title='SKY<b>BREAK</b>',copy=stories[level]){
- playing=false;paused=false;tut=false;hud.hidden=true;menu.hidden=false;menu.className=''
- menu.innerHTML=`<small><b>YVZ</b>　/　VOLLEYBALL　3 × 3</small><button class=top onclick="opening=true;started=false;music.currentTime=0;launch()">↻　REPLAY INTRO</button>
+ stopLine();playing=false;paused=false;tut=false;hud.hidden=true;menu.hidden=false;menu.className=''
+ menu.innerHTML=`<small><b>YVZ</b>　/　VOLLEYBALL　3 × 3</small><button class=top onclick="stopLine();opening=true;started=false;music.currentTime=0;launch()">↻　REPLAY INTRO</button>
  <h1>${title}</h1><small><b>STORY CUP</b>　/　0${level+1}　 VS　 ${teams[level]}</small><p>${copy}</p>
  <button class=go onclick="begin()">PLAY MATCH　▶</button><button onclick="guide()">TUTORIAL</button>
  <div class=mode>${teams.map((n,i)=>'<button '+(i>unlocked?'disabled':i===level?'class=active':'')+' onclick="level='+i+';home()">0'+(i+1)+'　'+n+'</button>').join('')}</div>
@@ -69,6 +136,7 @@ function portrait(el,n){
  if(sheet.naturalWidth)paint();else sheet.addEventListener('load',paint,{once:true})
 }
 function manager(sel=-1){
+ stopLine()
  menu.className='manager'
  menu.innerHTML=`<small>VENOMS　/　STARTING THREE</small><h1>TEAM <b>MANAGER</b></h1>
  <button class=top onclick="home()">‹　MENU</button>
@@ -82,23 +150,25 @@ function guide(){
  menu.className='manager'
  menu.innerHTML=`<small>VENOMS　/　TRAINING COURT</small><h1>FIRST <b>FLIGHT</b></h1>
  <button class=top onclick="home()">‹　MENU</button><canvas width=500 height=560 style="left:54%;top:6%;width:45%;height:92%;object-fit:contain"></canvas>
- <div style="width:50%;font:1.65cqw/1.55 Arial"><b>01　JUMP SERVE</b><br>Tap to toss, tap to jump, then swing at the peak. Use Float for a safe serve.<br><br><b>02　DEFENSE</b><br>Dig low balls or slide with X. Block at the net.<br><br><b>03　ATTACK</b><br>Follow the set. Jump first, then hit. Use A/D or arrows to override auto run.<br><br>
+ <div style="width:50%;font:1.55cqw/1.45 Arial"><div style="padding:.8cqw 1cqw;margin:1.3cqw 0;border-left:.28cqw solid #54ffc0;background:#142b43"><b>YVZ　#10</b>　Hey, I’m YVZ! Welcome to Skybreak. I’ll show you how to play.</div><b>01　JUMP SERVE</b><br>Tap to toss, tap to jump, then swing at the peak. Use Float for a safe serve.<br><br><b>02　DEFENSE</b><br>Dig low balls or slide with X. Block at the net.<br><br><b>03　ATTACK</b><br>Follow the set. Jump first, then hit. Use A/D or arrows to override auto run.<br><br>
  <button class=go onclick="begin(true)">START PRACTICE　▶</button></div>`
  portrait(menu.querySelector('canvas'),1)
+ openAudio();say('hello')
 }
 function sound(f,len=.16){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.35,audio.currentTime+len);g.gain.value=.16;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+len);o.start();o.stop(audio.currentTime+len)}
 function begin(training=false){
  if(opening)return
- try{audio??=new AudioContext();audio.resume()}catch{audio=null}
+ stopLine();openAudio()
  tut=training;practice=0;auto=true;assist.innerText='AUTO';assist.disabled=tut
  score=[0,0];playing=true;paused=false;pause.innerText='Ⅱ';menu.hidden=true;hud.hidden=false;reset(0)
 }
 function toggleRun(){auto=!auto;assist.innerText=auto?'AUTO':'MANUAL'}
-function freeze(){if(!playing)return;paused=!paused;pause.innerText=paused?'▶':'Ⅱ';keys={}}
+function freeze(){if(!playing)return;paused=!paused;pause.innerText=paused?'▶':'Ⅱ';keys={};if(tut){if(paused){stopLine(false);voiceButtons()}else if(coachLine){openAudio();say(coachLine)}}}
 function reset(s){
  server=s;players=[ [s?-4:-9.65,0,1],[-2.9,0,-1.7],[-6.6,0,-3],[s?9.35:6.7,0,1],[3,0,-1.7],[1.3,0,2] ]
  phase='serve';ball=s?[8.9,1.3,1]:[-9.15,1.3,1];trail=[];combo=power=t=slide=timer=0;dur=1
  locked=serveHit=waiting=false;cam=ball[0]*.135
+ if(tut)say('toss')
 }
 function fly(name,target,time,h){
  phase=name;start=ball.slice();end=target;dur=time;t=0;height=h;locked=false;waiting=false;power=0
@@ -130,6 +200,7 @@ function hit(diving=false){
  if(!playing)return
  if(paused)return freeze()
  if(tut&&!waiting&&phase!=='serve')return
+ if(tut)stopLine()
  if(phase==='serve'){
   sound(420)
   if(server)fly('enemyServe',[8.35,3.55,1],1.05,2)
@@ -194,11 +265,11 @@ function finish(){
 function step(dt){
  clock+=dt;timer-=dt;shake-=dt;flash-=dt
  if(waiting)return
- if(tut&&contact()&&!locked){dt*=.78;let at=cue()[0]*dur;if(t+dt>=at){dt=Math.max(0,at-t);waiting=true}}
+ if(tut&&contact()&&!locked){dt*=.78;let at=cue()[0]*dur;if(t+dt>=at){dt=Math.max(0,at-t);waiting=true;say(practiceLine())}}
  t+=dt
  if(phase==='point'||phase==='done'){
   for(let p of players){p.jump=0;p.run=false;p.swing=0;p.dig=0}
-  if(t>1.32){if(tut)home('DRILLS <b>✓</b>','Jump serve, dig, spike and block complete. First to five takes the match.')
+  if(t>1.32){if(tut){home('DRILLS <b>✓</b>', 'That’s it! You’re ready for your first match. First to five wins.');say('finish')}
   else if(Math.max(...score)>=5)finish();else reset(score.lastWinner)}
   return
  }
@@ -336,8 +407,8 @@ if(timer>0&&!waiting){rect(555,139,330,53,ink);label(msg,720,177,34,mint)}
  }
  label(tip,720,contact()&&action?742:766,22)
  if(tut&&(waiting||phase==='serve')){
-  let task={TOSS:'Toss the ball to start your serve.',JUMP:'Jump now. Let the ball drop toward your hitting hand.',SWING:'Swing now, near the top of your jump.',DIG:'Get low and pass to your setter.',BLOCK:'Jump with both hands above the net.'}[action]
-  rect(268,139,904,84,ink);label(action+'   /   TAP OR PRESS SPACE',720,171,24,mint);label(task,720,204,23)
+  let task={TOSS:'Let’s start with a jump serve. Tap to toss the ball up.',JUMP:phase==='toss'?'Now jump!':'Here comes the set. Jump!',SWING:phase==='toss'?'Swing!':'Spike it!',DIG:'Nice serve! Get low and dig it to your setter.',BLOCK:'Hands up! Block at the net.'}[action]
+  rect(268,139,904,84,ink);label('YVZ    /    '+action+'   /   TAP OR PRESS SPACE',720,171,24,mint);label(task,720,204,23)
  }
  let extra=phase==='serve'&&!server?'FLOAT':phase==='dig'?'SLIDE':''
  alt.style.visibility=extra&&!tut?'visible':'hidden'
@@ -353,6 +424,7 @@ function keyName(e){return e.code==='ArrowLeft'?'a':e.code==='ArrowRight'?'d':e.
 onkeydown=e=>{
  if(e.repeat)return
  if(opening){if(e.code==='Escape')skipIntro();else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();launch()}return}
+ if(coachLine&&e.code==='KeyR'){repeatVoice();return}
  if(!playing)return
  keys[keyName(e)]=true
  if(e.code==='Space'){e.preventDefault();hit()}

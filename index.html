@@ -35,12 +35,22 @@ nav{bottom:1.8%}nav button{height:5.5cqw;min-width:6cqw;padding:.6cqw 1cqw;font-
 #exit{position:absolute;top:2%;left:2%}
 #skip{position:absolute;right:1%;top:8%}
 @media(orientation:portrait){main{transform:rotate(90deg);width:min(100dvh,177.77vw)}body{display:flex;align-items:center;justify-content:center}main{flex:none}}
+#coach{position:absolute;right:2%;top:13%;z-index:3;background:#071423df;padding:.28cqw;transform:skew(-6deg)}
+#coach button{font-size:1.1cqw;padding:.85cqw 1cqw;transform:none;margin:.1cqw}
+#coach .voice[aria-pressed=true]{color:#54ffc0;background:#123633}
+#coach .again{color:white;background:#132840}
+#hud:not([hidden]) ~ #coach{top:2.4%;right:10%}
+#coach button:active{opacity:.7}
 </style><main>
 <canvas id="court" width=1440 height=810></canvas>
 <div id=hud hidden><button id=pause onclick="freeze()">Ⅱ</button><button id=exit onclick="home()">MENU</button>
 <nav><button id=l>◀ A</button><button id=r>D ▶</button><button id=assist onclick="toggleRun()">AUTO</button>
 <button id=alt onclick="other()">FLOAT</button><button id=act class=go onclick="hit()">TOSS</button></nav></div>
 <section id=menu hidden></section>
+<div id="coach" hidden role="group" aria-label="YVZ tutorial audio">
+<button class="voice" onclick="toggleVoice()" aria-pressed="true">VOICE ON</button>
+<button class="again" onclick="repeatVoice()" title="Replay YVZ’s line (R)">↻ REPLAY</button>
+</div>
 <article id=gate><small><b>YVZ</b>　 /　 VOLLEYBALL　 3 × 3</small><h1>SKY<b>BREAK</b></h1>
 <button class=go onclick="launch()">▶　 START WITH SOUND</button><button onclick="skipIntro()">ENTER SILENTLY</button></article>
 <button id=skip hidden onclick="skipIntro()">SKIP　›</button>
