@@ -1,57 +1,37 @@
-const sheet=new Image(),music=new Audio('intro.mp3')
+const sheet=new Image(),music=new Audio('flight.mp3')
 sheet.src='roster.webp'
 const poses=[[10,105,366,492],[437,0,405,539],[844,153,399,442],[50,608,300,646],[415,600,410,625],[830,766,400,488]]
-function figure(n,x,y,h,dir=1){
-if(!sheet.naturalWidth)return;let [a,b,w,f]=poses[n],width=h*w/f
-c.save();c.translate(x,y);c.scale(dir,1);c.drawImage(sheet,a,b,w,f,-width/2,-h,width,h);c.restore()
-}
-let opening=true,started=false
+let opening=true,started=false,runId=0
 function launch(){
-if(started)return
-started=true;skip.hidden=false;gate.hidden=true;menu.hidden=true
-music.play().catch(()=>{})
-let zero=performance.now()
-function frame(now){
-let t=Math.max(0,(now-zero)/1000)
-if(!opening)return;if(t>=10){skipIntro();return}
-let scene=t<1.6?0:t<4?1:t<6.4?2:t<8.8?3:4
-let u=(t-[0,1.6,4,6.4,8.8][scene])/[1.6,2.4,2.4,2.4,1.2][scene],accent=scene===2?'#ff4056':mint
-rect(0,0,1440,810,'#030812')
-c.save()
-let entry=Math.pow(1-u,16)
-if(scene>0&&scene<4){
-let flip=scene===2?-1:1
-c.translate(720,405);c.scale(flip,1)
-for(let j=0;j<5;j++){let x=-360+j*275-140*u+entry*900;poly([[x,-405],[x+235,-405],[x-110,405],[x-345,405]],j===2?accent:j%2?'#152035':'#0c1523')}
-c.scale(flip,1)
-let name=['','VENOMS','EMBER','YVZ'][scene]
-c.save();c.translate(-flip*300,0);c.rotate(-.095)
-for(let i=-2;i<=2;i++)label(name,0,i*170+55,153,i===0?white:'#ffffff22')
-c.restore()
-c.shadowBlur=45;c.shadowColor='#000c'
-figure([0,3,4,1][scene],flip*(300+entry*950-105*u),scene===1?835:580,scene===1?1190:965,scene===2?1:-1)
-c.shadowBlur=0
-label(['','07   /   KAI     •     SETTER','11   /   RIVAL     •     ACE','10   /   YVZ     •     ACE'][scene],-flip*300,155,28,accent)
-}else{
-c.translate(720,405);let k=1+entry*.7+u*.14;c.scale(k,k)
-c.shadowBlur=50;c.shadowColor='#39ffb477'
-label(scene?'SKYBREAK':'YVZ',0,55,scene?185:265,white)
-rect(-190,88,380*u,7,accent);label(scene?'S T O R Y    C U P':'V O L L E Y B A L L    S T U D I O S',0,142,20,accent)
-}
-c.restore()
-for(let i=0;i<70;i++){let x=(i*319+t*(120+i*6))%1650-160,y=(i*177-t*55+900)%820;line([x,y],[x+10+i%6*6,y-5-i%6*3],1+i%3,i%3?'#ffffff70':accent)}
-rect(0,0,1440,810,'rgba(255,255,255,'+entry*.7+')')
-rect(0,0,1440,54,ink);rect(0,740,1440,70,ink);label('YVZ   /   ORIGINAL SERIES',183,36,20);label('LOADING    '+Math.floor(t*10)+'%',1290,785,22,accent);rect(55,772,1090,6,'#253447');rect(55,772,109*t,6,accent)
-requestAnimationFrame(frame)
-}
-requestAnimationFrame(frame)
+ if(started)return
+ started=true;skip.hidden=false;gate.hidden=true;menu.hidden=true
+ const id=++runId,zero=performance.now()
+ let silent=false,last=0
+ music.currentTime=0
+ music.play().catch(()=>{silent=true})
+ function frame(now){
+  if(!opening||id!==runId)return
+  const elapsed=(now-zero)/1000
+  if(!silent&&elapsed-last>1.6&&!music.ended){silent=true;music.pause()}
+  last=silent?elapsed:Math.max(last,music.currentTime)
+  if(last>=9.997||(!silent&&music.ended)){film(10);skipIntro(true);return}
+  film(last)
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
 }
 
 let c=document.querySelector('canvas').getContext('2d');const mint='#54ffc0',ink='#081526',white='#fff',red='#ff5165',teams=['EMBER','FROST','ECLIPSE'],colors=[red,'#559eff','#bd72ff'],stories=['First night under the lights. Ember keeps serving at you. Get the first touch up and trust your setter to set it back.','Frost has read every approach on film. Run under the set and swing above the net to beat their defense.','Championship night. One last rival stands between Venoms and the trophy. Bring it home, number 10.']
 let level=0,unlocked=0,auto=false,keys={},audio,playing=false,paused=false,score,phase,t,dur,start,end,height,ball=[0,1,0],trail=[],players,clock=0,power,combo,flash=0,msg='',timer=0,shake=0,server
 try{unlocked=Math.min(2,+localStorage.skycup||0)}catch{}
 level=unlocked
-function skipIntro(){opening=false;music.pause();gate.hidden=skip.hidden=true;home()}
+function skipIntro(reveal=false){
+ ++runId;opening=false;music.pause();gate.hidden=skip.hidden=true;home()
+ if(reveal)menu.animate([
+  {clipPath:'polygon(-21% 0,-1% 0,-21% 100%,-21% 100%)',transform:'scale(1.055)'},
+  {clipPath:'polygon(-21% 0,124% 0,103% 100%,-21% 100%)',transform:'scale(1)'}
+ ],{duration:530,easing:'cubic-bezier(.22,.66,.24,1)'})
+}
 const squad=['YVZ','KAI','REI'],nums=[10,7,11],roles=['ACE','SETTER','DEFENDER']
 let lineup=[0,1,2],tut=false,serveHit=false,slide=0
 try{let a=JSON.parse(localStorage.skyTeam);if(a?.slice().sort().join()==='0,1,2')lineup=a}catch{}
@@ -384,6 +364,13 @@ function proj(x,y,z){let k=61*24/(24-z+.18*y);return [720+(x-cam+z*.105)*k,590+(
 function floor(x,z,w,d,col){poly([[x,z],[x+w,z],[x+w,z+d],[x,z+d]].map(([a,b])=>proj(a,0,b)),col)}
 let stands
 function arena(){
+if(stadiumArt.naturalWidth){
+ const shift=cam*21
+ c.drawImage(stadiumArt,-85-shift,-227,1610,671)
+ const lights=c.createLinearGradient(0,0,0,392)
+ lights.addColorStop(0,'#00061944');lights.addColorStop(1,'#050d2670')
+ rect(0,0,1440,390,lights)
+}else{
 if(!stands){
 let ctx=c;stands=document.createElement('canvas');stands.width=1550;stands.height=380;c=stands.getContext('2d')
 let g=c.createLinearGradient(0,0,0,490);g.addColorStop(0,'#04091b');g.addColorStop(1,'#375a86');rect(0,0,1440,810,g)
@@ -392,7 +379,8 @@ for(let i=0;i<11;i++){let x=i*160;c.shadowBlur=30;c.shadowColor='#97dfff';rect(x
 c=ctx
 }
 c.drawImage(stands,-55-20*cam,0)
-rect(0,375,1440,99,'#112143');for(let i=-1;i<7;i++){let x=i*260-30*cam;rect(x,382,254,57,i%2?mint:'#0a1528');label(i%2?'YVZ   ///':'SKYBREAK',x+125,421,32,i%2?ink:white)}
+}
+rect(0,375,1440,99,'#0b1f34');for(let i=-1;i<7;i++){let x=i*260-30*cam;rect(x,382,254,57,i%2?mint:'#0a1528');label(i%2?'YVZ   ///':'SKYBREAK',x+125,421,32,i%2?ink:white)}
 floor(-20,-9,40,18,'#1186aa');for(let i=0;i<36;i++)floor(-9+i*.5,-4.5,.51,9,i%2?'#ec9561':'#f4a169')
 floor(-3,-4.5,6,9,'#ffdf9d50')
 for(let x of [-9,-3,0,3,9])floor(x,-4.5,.062,9,white)
