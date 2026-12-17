@@ -2,31 +2,62 @@ const sheet=new Image(),music=new Audio('flight.mp3')
 sheet.src='roster.webp'
 const poses=[[10,105,366,492],[437,0,405,539],[844,153,399,442],[50,608,300,646],[415,600,410,625],[830,766,400,488]]
 let opening=true,started=false,runId=0
+const movie=document.getElementById('movie')
+const courtCanvas=document.getElementById('court')
+let c=courtCanvas.getContext('2d',{alpha:false})
+function resolution(w){
+ if(courtCanvas.width===w)return
+ courtCanvas.width=w;courtCanvas.height=w*9/16
+ c.setTransform(w/1440,0,0,w/1440,0,0)
+}
+// One hardware-decodable stream keeps all 600 frames in sync with the beat.
+// If the codec or connection can't keep up, switch once to the live renderer.
 function launch(){
  if(started)return
  started=true;skip.hidden=false;gate.hidden=true;menu.hidden=true
- const id=++runId,zero=performance.now()
- let silent=false,last=0
- music.currentTime=0
- music.play().catch(()=>{silent=true})
- function frame(now){
-  if(!opening||id!==runId)return
-  const elapsed=(now-zero)/1000
-  if(!silent&&elapsed-last>1.6&&!music.ended){silent=true;music.pause()}
-  last=silent?elapsed:Math.max(last,music.currentTime)
-  if(last>=9.997||(!silent&&music.ended)){film(10);skipIntro(true);return}
-  film(last)
-  requestAnimationFrame(frame)
+ const id=++runId
+ let fallback=false,timer
+ function stopWatch(){clearTimeout(timer)}
+ function renderLive(){
+  if(id!==runId||fallback)return
+  fallback=true;stopWatch()
+  const offset=movie.currentTime||0
+  movie.pause();movie.hidden=true
+  resolution(960)
+  const zero=performance.now()-offset*1000
+  music.currentTime=offset
+  music.play().catch(()=>{})
+  function frame(now){
+   if(id!==runId)return
+   const seconds=Math.max(offset,(now-zero)/1000)
+   if(seconds>=10){skipIntro(true);return}
+   if(!music.paused&&music.readyState>=2&&Math.abs(music.currentTime-seconds)>.2)music.currentTime=seconds
+   film(seconds)
+   requestAnimationFrame(frame)
+  }
+  frame(performance.now())
  }
- requestAnimationFrame(frame)
+ function watch(){
+  stopWatch()
+  timer=setTimeout(renderLive,550)
+ }
+ movie.onended=()=>{if(id===runId&&!fallback)skipIntro(true)}
+ movie.onerror=renderLive
+ movie.onwaiting=watch
+ movie.onplaying=stopWatch
+ if(movie.error||!movie.canPlayType('video/mp4')){renderLive();return}
+ movie.hidden=false;movie.currentTime=0
+ watch()
+ movie.play().catch(renderLive)
 }
-
-let c=document.querySelector('canvas').getContext('2d');const mint='#54ffc0',ink='#081526',white='#fff',red='#ff5165',teams=['EMBER','FROST','ECLIPSE'],colors=[red,'#559eff','#bd72ff'],stories=['First night under the lights. Ember keeps serving at you. Get the first touch up and trust your setter to set it back.','Frost has read every approach on film. Run under the set and swing above the net to beat their defense.','Championship night. One last rival stands between Venoms and the trophy. Bring it home, number 10.']
+const mint='#54ffc0',ink='#081526',white='#fff',red='#ff5165',teams=['EMBER','FROST','ECLIPSE'],colors=[red,'#559eff','#bd72ff'],stories=['First night under the lights. Ember keeps serving at you. Get the first touch up and trust your setter to set it back.','Frost has read every approach on film. Run under the set and swing above the net to beat their defense.','Championship night. One last rival stands between Venoms and the trophy. Bring it home, number 10.']
 let level=0,unlocked=0,auto=false,keys={},audio,playing=false,paused=false,score,phase,t,dur,start,end,height,ball=[0,1,0],trail=[],players,clock=0,power,combo,flash=0,msg='',timer=0,shake=0,server
 try{unlocked=Math.min(2,+localStorage.skycup||0)}catch{}
 level=unlocked
 function skipIntro(reveal=false){
- ++runId;opening=false;music.pause();gate.hidden=skip.hidden=true;home()
+ ++runId;opening=false;movie.pause();movie.hidden=true
+ movie.onended=movie.onwaiting=movie.onerror=movie.onplaying=null
+ music.pause();gate.hidden=skip.hidden=true;home()
  if(reveal)menu.animate([
   {clipPath:'polygon(-21% 0,-1% 0,-21% 100%,-21% 100%)',transform:'scale(1.055)'},
   {clipPath:'polygon(-21% 0,124% 0,103% 100%,-21% 100%)',transform:'scale(1)'}
@@ -154,7 +185,7 @@ function begin(training=false){
  if(opening)return
  stopLine();openAudio()
  tut=training;auto=tut;keys={};assist.innerText=auto?'AUTO RUN':'MANUAL'
- score=[0,0];playing=true;paused=false;pause.innerText='Ⅱ';menu.hidden=true;hud.hidden=false;reset(0)
+ prev=0;slowFrames=0;resolution(preferredWidth());score=[0,0];playing=true;paused=false;pause.innerText='Ⅱ';menu.hidden=true;hud.hidden=false;reset(0)
 }
 function toggleRun(){auto=!auto;assist.innerText=auto?'AUTO RUN':'MANUAL'}
 function freeze(){
@@ -366,6 +397,43 @@ function finish(){
  if(win){level=Math.min(level+1,2);unlocked=Math.max(level,unlocked);try{localStorage.skycup=unlocked}catch{}}
  home(win?last===2?'CUP <b>WON</b>':'VICTORY':'DEFEAT','VENOMS '+score.join(' – ')+' '+teams[last]+'. '+(win?last===2?'Champions of the Story Cup.':stories[level]:'Get under the ball and swing with it just above your head.'))
 }
+// Clock each stride by signed ground distance in the player's facing direction.
+// At the wall, during a dive or in the air the stride stops advancing.
+function settle(dt){
+ players.forEach((p,i)=>{
+  advanceGait(p,i,0,dt)
+  if(p.jump){p.jump+=dt;if(p.jump>=.84){p.jump=0;p.blocking=p.launch=false}}
+  if(p.dig)p.dig=Math.max(0,p.dig-dt)
+  if(p.swing)p.swing=Math.max(0,p.swing-dt)
+ })
+ slide=Math.max(0,slide-dt)
+}
+function advanceGait(p,i,travel,dt){
+ const grounded=!p.jump&&(i!==0||slide<=0)
+ const dx=grounded?travel*(i<3?1:-1):0
+ const moving=Math.abs(dx)>1e-7
+ const mix=(value,target,rate)=>target+(value-target)*Math.exp(-rate*dt)
+ p.run=moving
+ p.blend=mix(p.blend||0,moving?1:0,moving?24:19)
+ p.drive=mix(p.drive||0,clamp(dx/(dt*8.3),-1,1),17)
+ if(p.blend<.002&&!moving){p.drive=p.blend=p.stride=0;return}
+ // One complete left/right cycle every 3.2 metres.
+ p.stride=((p.stride||0)+dx/3.2+1)%1
+}
+function footPose(p,side,air,dive,run){
+ const u=((p.stride||0)+(side<0?.5:0)+.11)%1
+ let x=21.472-195.2*u,h=0,angle=0
+ if(u>.22){
+  // Ease the recovery through toe-off, knee lift and heel strike.
+  const v=(u-.22)/.78,w=Math.sin(Math.PI*v)
+  x=-21.472+42.944*v-31.07*Math.sin(2*Math.PI*v)/(1+3*w*w)
+  h=w*w*(17+6*Math.cos(Math.PI*v))
+  angle=w*(.28+.48*Math.cos(Math.PI*v))
+ }
+ const restX=side*19
+ return [restX+(x+side*3-restX)*run-air*(side===1?10:41)-dive*28,
+  -6-h*run-air*(side===1?13:29),angle*run+air*(side===1?.22:.65)]
+}
 function step(dt){
  clock+=dt;timer-=dt;shake-=dt;flash-=dt
  if(tut&&phase==='attack'&&combo%2&&dur-t<.13)coachCue('block')
@@ -378,9 +446,9 @@ function step(dt){
   }else dt*=phase==='block'?.44:.54
  }
  t+=dt
- if(phase==='retry'){if(t>.98)startFeed(drill);return}
+ if(phase==='retry'){settle(dt);if(t>.98)startFeed(drill);return}
  if(phase==='point'||phase==='done'){
-  for(let p of players){p.jump=0;p.run=false;p.swing=0;p.dig=0}
+  settle(dt)
   if(t>1.32){if(tut){home('DRILLS <b>✓</b>', 'That’s it! You’re ready for your first match. First to five wins.');say('finish')}
   else if(Math.max(...score)>=5)finish();else reset(score.lastWinner)}
   return
@@ -397,9 +465,10 @@ function step(dt){
    else if(phase==='toss')dx=p.launch&&p.jump?dt*1.06:0
    else if(!auto)dx=0
   }
+  const beforeX=p[0]
   p[0]+=dx
   if(!i)p[0]=clamp(p[0],-9.8,-.55)
-  p.run=Math.abs(dx)>.001&&!p.jump;p.stride=(p.stride||0)+dx*3.8
+  advanceGait(p,i,p[0]-beforeX,dt)
   if(p.jump){p.jump+=dt;if(p.jump>=.84){p.jump=0;p.launch=false;p.blocking=false}}
   if(p.dig)p.dig=Math.max(0,p.dig-dt)
   if(p.swing)p.swing=Math.max(0,p.swing-dt)
@@ -421,21 +490,25 @@ function step(dt){
  if(phase===before&&u===1)arrive()
 }
 function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
-function label(str,x,y,size,col=white){c.fillStyle=col;c.font='italic 1000 '+size+'px Arial';c.textAlign='center';c.fillText(str,x,y)}
+function label(str,x,y,size,col=white){c.fillStyle=col;c.font='italic 900 '+size+'px Arial';c.textAlign='center';c.fillText(str,x,y)}
 function line(a,b,w,col){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
 function poly(points,col){c.beginPath();for(let a of points)c.lineTo(...a);c.closePath();c.fillStyle=col;c.fill()}
 function dot(x,y,r,col,h=r){c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,h,0,0,7);c.fill()}
 let cam=0
 function proj(x,y,z){let k=61*24/(24-z+.18*y);return [720+(x-cam+z*.105)*k,590+(z*.32-y)*k]}
 function floor(x,z,w,d,col){poly([[x,z],[x+w,z],[x+w,z+d],[x,z+d]].map(([a,b])=>proj(a,0,b)),col)}
-let stands
+let stands,crowd
 function arena(){
 if(stadiumArt.naturalWidth){
- const shift=cam*21
- c.drawImage(stadiumArt,-85-shift,-227,1610,671)
- const lights=c.createLinearGradient(0,0,0,392)
- lights.addColorStop(0,'#00061944');lights.addColorStop(1,'#050d2670')
- rect(0,0,1440,390,lights)
+ if(!crowd){
+  crowd=document.createElement('canvas');crowd.width=1610;crowd.height=376
+  const ctx=crowd.getContext('2d',{alpha:false})
+  ctx.drawImage(stadiumArt,0,-227,1610,671)
+  const lights=ctx.createLinearGradient(0,0,0,392)
+  lights.addColorStop(0,'#00061944');lights.addColorStop(1,'#050d2670')
+  ctx.fillStyle=lights;ctx.fillRect(0,0,1610,376)
+ }
+ c.drawImage(crowd,-85-cam*21,0)
 }else{
 if(!stands){
 let ctx=c;stands=document.createElement('canvas');stands.width=1550;stands.height=380;c=stands.getContext('2d')
@@ -468,26 +541,35 @@ function player(p,i){
  let dive=!i&&slide>0?Math.min(1,slide*6):0
  let set=i===1&&phase==='pass'||i===4&&phase==='theirset'?clamp(1-(dur-t)*2.5,0,1):0
  let block=!i&&p.blocking&&air>0&&!p.swing
- let stride=p.run?Math.sin(p.stride):0
- let crouch=dig*14+dive*15+(p.run?Math.abs(stride)*4:Math.sin(clock*4+i)*1.6)
+ const run=(p.blend||0)*(1-air)*(1-dive)*(1-.52*dig)
+ const angle=(p.stride||0)*2*Math.PI
+ const stride=-Math.sin(angle)*run
+ const crouch=dig*14+dive*15+run*(.6+2.8*Math.cos(2*angle))+(1-run)*Math.sin(clock*3.4+i)*1.4
  let swing=p.swing?clamp((.33-p.swing)/.19,0,1):0
- let lean=.19+dig*.41+dive*.52+(p.run?.2:0)-air*.42+air*swing*.62-set*.25
+ let lean=.19+dig*.41+dive*.52+(p.drive||0)*.2-air*.42+air*swing*.62-set*.25
  dot(X,Y,34*k,'#211d4652',7*k)
  c.save();c.translate(X,Y-air*79*k);c.scale(k*dir,k);c.lineCap='round';c.lineJoin='round'
  function seg(a,b,w,col){line(a,b,w+2.7,ink);line(a,b,w,col)}
  let hip=-55+crouch-air*2
  for(let side of [-1,1]){
-  let a=[side*6,hip],b=[side*(20+stride*23)-air*(side===1?10:42)-dive*28,-6-air*(side===1?13:29)-Math.max(0,-side*Math.cos(p.stride||0))*(p.run?21:0)]
-  let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(1,Math.hypot(dx,dy)),bend=Math.sqrt(Math.max(0,29*29-d*d/4))
+  const [fx,fy,roll]=footPose(p,side,air,dive,run)
+  let a=[side*6,hip],b=[fx,fy]
+  let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(1,Math.hypot(dx,dy)),bend=Math.sqrt(Math.max(0,30.5*30.5-d*d/4))
   let knee=[(a[0]+b[0])/2+dy*bend/d,(a[1]+b[1])/2-dx*bend/d]
   seg(knee,b,9,skin);seg([b[0]*.6+knee[0]*.4,b[1]*.6+knee[1]*.4],b,9,white)
   seg(a,knee,12,skin);seg(a,[a[0]*.35+knee[0]*.65,a[1]*.35+knee[1]*.65],16,ink)
   dot(...knee,7,'#1b2539');line([knee[0],knee[1]-3],[knee[0]+5,knee[1]-4],2,team)
-  seg(b,[b[0]+11,b[1]+2],8,white);line([b[0]-3,b[1]+4],[b[0]+14,b[1]+5],3,team)
+  c.save();c.translate(fx,fy);c.rotate(roll)
+  seg([0,0],[11,2],8,white);line([-3,4],[14,5],3,team);c.restore()
  }
  c.translate(0,hip);c.rotate(lean)
  function arm(s){
-  let a=[13*s,-33],el=[s*19+stride*s*14,-14],hand=[s*12+16+stride*s*27,3]
+  // Swing opposite the leading foot, keeping the elbow bent.
+  let a=[13*s,-33],el=[s*19,-14],hand=[s*12+16,3]
+  const upper=1.73+.84*s*stride,lower=upper-1.32
+  const ex=a[0]+21*Math.cos(upper),ey=a[1]+21*Math.sin(upper)
+  el=[el[0]*(1-run)+ex*run,el[1]*(1-run)+ey*run]
+  hand=[hand[0]*(1-run)+(ex+19*Math.cos(lower))*run,hand[1]*(1-run)+(ey+19*Math.sin(lower))*run]
   if(dig){el=[18,-29];hand=[40,-33+s*2]}
   else if(set||block){el=[s*23,-54];hand=[s*14+9,-75]}
   else if(air||p.swing){
@@ -516,8 +598,8 @@ function player(p,i){
  c.restore()
  if(!i){let y=Y-(air*79+148)*k;let lx=X-(air>0?34:0);rect(lx-32,y-20,64,23,ink);label(squad[id],lx,y-3,16,mint);poly([[lx-7,y+5],[lx+7,y+5],[lx,y+13]],mint)}
 }
-function draw(){
-cam+=(ball[0]*.104-cam)*.065;c.save();if(shake>0)c.translate(Math.random()*7,Math.random()*6)
+function draw(dt=1/60){
+cam+=(ball[0]*.104-cam)*(-Math.expm1(-4.04*dt));c.save();if(shake>0)c.translate(Math.random()*7,Math.random()*6)
 arena();[2,1,4,3,0,5].forEach(i=>player(players[i],i))
 drawTarget()
 let [x,y]=proj(...ball);dot(...proj(ball[0],0,ball[2]),15,'#12152666',5)
@@ -538,7 +620,8 @@ rect(410,20,620,68,ink);rect(603,20,78,68,mint);rect(759,20,78,68,colors[level])
  const serving=phase==='serve',p=players[0]
  const caption=heldBy!==null?'RELEASE TO TOSS':status
  rect(536,733,278,48,'#041329d0');label(caption,675,765,22,white)
- special.hidden=serving&&(server||tut)
+ const hideSlide=!!(serving&&(server||tut))
+ if(special.hidden!==hideSlide)special.hidden=hideSlide
  const slideText=serving?'FLOAT · X':'SLIDE · X'
  if(slideName.textContent!==slideText)slideName.textContent=slideText
  const hitText=p.jump?'SPIKE':serving?(server?'READY':heldBy===null?'TOSS':'RELEASE'):'BUMP'
@@ -586,12 +669,26 @@ onkeydown=e=>{
 }
 onkeyup=e=>{keys[keyName(e)]=false;if(e.code==="KeyF")releaseHold("keyboard")}
 onblur=()=>{cancelHold();keys={};if(playing&&!paused)freeze()}
-let prev=0
+let prev=0,slowFrames=0,paintedPause=false
+function preferredWidth(){
+ const visible=courtCanvas.clientWidth*(globalThis.devicePixelRatio||1)
+ return visible<=960?960:visible<=1200?1200:1440
+}
 function loop(now){
- let dt=Math.min(.08,(now-prev)/1000);prev=now
- if(playing){
-  while(dt>0&&!paused&&playing){const part=Math.min(dt,1/120);step(part);dt-=part}
-  if(playing)draw()
+ const dt=prev?Math.min(.08,(now-prev)/1000):0
+ prev=now
+ if(playing&&(!paused||!paintedPause)){
+  // Reduce the pixel workload on slower devices without changing court units.
+  if(!paused&&dt>0){
+   slowFrames=Math.max(0,slowFrames+(dt>.022?1:-.5))
+   if(slowFrames>=15&&courtCanvas.width>960){
+    resolution(courtCanvas.width-240);slowFrames=0
+   }
+  }
+  let left=dt
+  while(left>1e-8&&!paused&&playing){const part=Math.min(left,1/120);step(part);left-=part}
+  if(playing)draw(dt)
+  paintedPause=paused
  }
  requestAnimationFrame(loop)
 }

@@ -1,0 +1,46 @@
+#hero{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#081526}
+#hero.ready:has(~ #gate:not([hidden])),#hero.ready:has(~ #menu:not([hidden],.manager)){display:block}
+#hero.ready ~ #menu:not(.manager){background:linear-gradient(90deg,#030717 3%,#030717bf 40%,transparent 70%)}
+#hero.ready ~ #gate{background:linear-gradient(90deg,#030716 0%,#03071699 43%,transparent 76%)}
+#hero div{position:absolute;inset:0;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+#hero .depth{background:#112333;transform:scale(1.037);transform-origin:69% 37%}
+#hero .orbit{animation-name:floatBall;animation-duration:4.7s}
+#hero .breath{animation-name:breathe;animation-duration:4s}
+#hero .windup{animation-name:pull;animation-duration:4s}
+#hero .focus{animation-name:track;animation-duration:4s}
+#hero .reach{animation-name:extend;animation-duration:4s}
+#hero .hair{animation-name:gust;animation-duration:1.82s}
+#hero .fan{--a:5deg;--b:-3deg;animation-delay:-.25s}
+#hero .nape{--a:3deg;--b:-6deg;animation-delay:-.12s;animation-duration:1.65s}
+#hero .topLocks{--a:-2.3deg;--b:2.4deg;animation-delay:-.46s;animation-duration:2.1s}
+#hero .side{--a:3.2deg;--b:-2.8deg;animation-delay:-.68s}
+#hero .bangs{--a:1.6deg;--b:-3deg;animation-delay:-.51s;animation-duration:1.57s}
+#hero .spark{width:1.25cqw;height:.16cqw;background:#afffe6;box-shadow:0 0 .45cqw #4bffbe;animation-name:stream;animation-timing-function:linear}
+@keyframes breathe{
+ 0%,100%{transform:rotate(-.38deg) scaleY(.997)}
+ 44%{transform:rotate(.43deg) scaleY(1.017)}
+ 68%{transform:rotate(.17deg) scaleY(1.009)}
+}
+@keyframes track{
+ 0%,100%{transform:rotate(-1.2deg)}
+ 37%{transform:rotate(1.7deg) translateY(-.38%)}
+ 61%{transform:rotate(.55deg) translateY(-.2%)}
+}
+@keyframes pull{0%,100%{transform:rotate(.6deg)}48%{transform:rotate(-2.3deg)}}
+@keyframes extend{
+ 0%,100%{transform:rotate(.25deg) scale(1.015)}
+ 50%{transform:rotate(1.75deg) scale(1.044)}
+}
+@keyframes floatBall{0%,100%{transform:translateY(-1.6%) rotate(-4deg)}50%{transform:translateY(.65%) rotate(4deg)}}
+@keyframes gust{
+ 0%,100%{transform:rotate(var(--a))}
+ 36%{transform:rotate(var(--b))}
+ 65%{transform:rotate(.7deg)}
+ 77%{transform:rotate(-.55deg)}
+}
+@keyframes stream{
+ 0%{opacity:0;transform:translate(3cqw,-2cqw) rotate(-36deg) scale(.3)}
+ 25%,68%{opacity:.73}
+ 100%{opacity:0;transform:translate(-21cqw,15cqw) rotate(-36deg) scale(1.25)}
+}
+@media(prefers-reduced-motion:reduce){#hero div{animation:none!important}}
