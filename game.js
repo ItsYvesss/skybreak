@@ -47,7 +47,7 @@ requestAnimationFrame(frame)
 requestAnimationFrame(frame)
 }
 
-const c=document.querySelector('canvas').getContext('2d'),mint='#54ffc0',ink='#081526',white='#fff',red='#ff5165',teams=['EMBER','FROST','ECLIPSE'],colors=[red,'#559eff','#bd72ff'],stories=['First night under the lights. Ember keeps serving at you. Get the first touch up and trust your setter to set it back.','Frost has read every approach on film. Wait for the green window and hit past their defense.','Championship night. One last rival stands between Venoms and the trophy. Bring it home, number 10.']
+let c=document.querySelector('canvas').getContext('2d');const mint='#54ffc0',ink='#081526',white='#fff',red='#ff5165',teams=['EMBER','FROST','ECLIPSE'],colors=[red,'#559eff','#bd72ff'],stories=['First night under the lights. Ember keeps serving at you. Get the first touch up and trust your setter to set it back.','Frost has read every approach on film. Wait for the green window and hit past their defense.','Championship night. One last rival stands between Venoms and the trophy. Bring it home, number 10.']
 let level=0,unlocked=0,auto=true,keys={},audio,playing=false,paused=false,score,phase,t,dur,start,end,height,ball=[0,1,0],trail=[],players,clock=0,power,combo,flash=0,msg='',timer=0,shake=0,server,windowSize,perfect
 try{unlocked=Math.min(2,+localStorage.skycup||0)}catch{}
 level=unlocked
@@ -204,11 +204,11 @@ function step(dt){
  }
  let dir=tut?0:Number(!!keys.d)-Number(!!keys.a)
  let target=contact()?end[0]-(phase==='dig'?.74:.48):phase==='serve'&&!server?-9.65:phase==='pass'?-3.6:combo%2?-2.1:-4.1
- let goals=[target,phase==='pass'?-2.9:-2.25,phase==='dig'?-7.7:-6.2,phase==='enemyServe'?8.8:phase==='serve'&&server?9.35:phase==='receive'?6.99:6,phase==='theirset'?3:4,phase==='attack'?1.46:2.3]
+ let goals=[target,phase==='pass'?-2.9:-2.25,phase==='dig'?-7.7:-6.2,phase==='enemyServe'?(players[3].jump?8.8:9.35):phase==='serve'&&server?9.35:phase==='receive'?6.99:6,phase==='theirset'?3:4,phase==='attack'?1.46:2.3]
  players.forEach((p,i)=>{
   let v=i?4.6:8.3,dx=clamp(goals[i]-p[0],-v*dt,v*dt)
   if(!i){
-   if(phase==='toss')dx=clamp(goals[i]-p[0],-dt*.88,dt*.88)
+   if(phase==='toss')dx=p.tookOff?clamp(goals[i]-p[0],-dt*2.65,dt*2.65):Math.min(dt*.28,-9.4-p[0])
    else if(phase==='serve'&&!server)dx=0
    else if(slide>0)dx=clamp(goals[0]-p[0],-dt*(lineup[2]===2?18:13),dt*(lineup[2]===2?18:13))
    else if(dir||!auto)dx=dir*v*dt
@@ -236,10 +236,16 @@ function dot(x,y,r,col,h=r){c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,h,0,0,
 let cam=0
 function proj(x,y,z){let k=61*24/(24-z+.18*y);return [720+(x-cam+z*.105)*k,590+(z*.32-y)*k]}
 function floor(x,z,w,d,col){poly([[x,z],[x+w,z],[x+w,z+d],[x,z+d]].map(([a,b])=>proj(a,0,b)),col)}
+let stands
 function arena(){
+if(!stands){
+let ctx=c;stands=document.createElement('canvas');stands.width=1550;stands.height=380;c=stands.getContext('2d')
 let g=c.createLinearGradient(0,0,0,490);g.addColorStop(0,'#04091b');g.addColorStop(1,'#375a86');rect(0,0,1440,810,g)
-for(let j=0;j<12;j++){let y=107+j*23;rect(0,y,1440,18,'#101e37');for(let i=-2;i<79;i++){let x=i*19-20*cam+(j%2)*8,n=Math.sin(i*32+j*874);if(i%18<2)continue;dot(x,y+10,8,n>.65?'#416299':n<-.62?'#793959':'#233856',10);dot(x,y,5,n>.4?'#c28f80':'#101a34');if(n>.96)line([x,y],[x+4,y-14],3,mint)}}
-for(let i=0;i<10;i++){let x=i*160;c.shadowBlur=30;c.shadowColor='#97dfff';rect(x,58,105,9,white);c.shadowBlur=0;poly([[x,65],[x+104,65],[x+255,460],[x-110,460]],'#b0e3ff0b')}
+for(let j=0;j<12;j++){let y=107+j*23;rect(0,y,1550,18,'#101e37');for(let i=-2;i<84;i++){let x=i*19+(j%2)*8,n=Math.sin(Math.sin(i*17.1+j*23.8)*1773);if(i%18<2)continue;dot(x,y+10,8,n>.65?'#416299':n<-.62?'#793959':'#233856',10);dot(x,y,5,n>.4?'#c28f80':'#101a34');if(n>.96)line([x,y],[x+4,y-14],3,mint)}}
+for(let i=0;i<11;i++){let x=i*160;c.shadowBlur=30;c.shadowColor='#97dfff';rect(x,58,105,9,white);c.shadowBlur=0;poly([[x,65],[x+104,65],[x+255,460],[x-110,460]],'#b0e3ff0b')}
+c=ctx
+}
+c.drawImage(stands,-55-20*cam,0)
 rect(0,375,1440,99,'#112143');for(let i=-1;i<7;i++){let x=i*260-30*cam;rect(x,382,254,57,i%2?mint:'#0a1528');label(i%2?'YVZ   ///':'SKYBREAK',x+125,421,32,i%2?ink:white)}
 floor(-20,-9,40,18,'#1186aa');for(let i=0;i<36;i++)floor(-9+i*.5,-4.5,.51,9,i%2?'#ec9561':'#f4a169')
 floor(-3,-4.5,6,9,'#ffdf9d50')
@@ -285,8 +291,8 @@ function player(p,i){
   if(dig){el=[18,-29];hand=[40,-33+s*2]}
   else if(set||block){el=[s*23,-54];hand=[s*14+9,-75]}
   else if(air){
-   if(s===1){let angle=-2.43+swing*2.9
-    el=[7+22*Math.cos(angle),-35+22*Math.sin(angle)]
+   if(s===1){let angle=-2.6+swing*2.65
+    el=[10+22*Math.cos(angle),-35+22*Math.sin(angle)]
     hand=[el[0]+24*Math.cos(angle-.2),el[1]+24*Math.sin(angle-.2)]}
    else {el=[6,-45+swing*28];hand=[24,-58+swing*50]}
   }else if(!i&&phase==='toss'){el=[16,-44];hand=[29,-57]}
@@ -308,7 +314,7 @@ function player(p,i){
  poly([[-15,-6],[-7,-4],[1,-10],[-5,0],[-12,6]],'#11274555')
  dot(-6,2,3.5,skin);line([4,-3],[12,-1],2.5,ink);dot(9,1.5,2.7,white);dot(10,1,1.6,ink)
  c.restore()
- if(!i){let y=Y-(air*79+139)*k;rect(X-32,y-20,64,23,ink);label(squad[id],X,y-3,16,mint);poly([[X-7,y+5],[X+7,y+5],[X,y+13]],mint)}
+ if(!i){let y=Y-(air*79+148)*k;let lx=X-(air>0?34:0);rect(lx-32,y-20,64,23,ink);label(squad[id],lx,y-3,16,mint);poly([[lx-7,y+5],[lx+7,y+5],[lx,y+13]],mint)}
 }
 function draw(){
 cam+=(ball[0]*.104-cam)*.065;c.save();if(shake>0)c.translate(Math.random()*7,Math.random()*6)
