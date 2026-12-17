@@ -3,7 +3,7 @@
 <title>SKYBREAK • YVZ Volleyball</title>
 <link rel="preload" href="cover.webp" as="image">
 <style>
-*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#030815;display:grid;place-items:center;height:100dvh;color:white;font: bold 2cqw Arial}main{width:min(100vw,177.77dvh);aspect-ratio:16/9;position:relative;overflow:hidden;container-type:inline-size;background:#081422}canvas,section,article{position:absolute;inset:0;width:100%;height:100%}section{background:linear-gradient(90deg,#040917 0%,#040917aa 30%,transparent 63%),url(cover.webp) center/cover;padding:6cqw}h1{font:italic 1000 8.2cqw/.85 Arial;letter-spacing:-.65cqw;margin:3cqw 0 1cqw;transform:skew(-6deg)}b{color:#52ffbf}small{letter-spacing:.35cqw;font-size:1.1cqw}p{font:1.55cqw/1.45 Arial;width:35cqw;color:#e1eafa;min-height:5cqw}button{font:italic 900 1.65cqw Arial;background:#102139e8;border:1px solid #ffffff50;color:white;transform:skew(-9deg);padding:1.25cqw 2cqw;cursor:pointer;margin:.3cqw}button:hover,button:active,.go{background:#54ffc0;color:#021829}.go{min-width:21cqw}article{background:#060b18;display:grid;place-content:center;text-align:center;animation:fade .4s 1.4s forwards}i{height:.35cqw;background:#54ffc0;animation:load 1.35s forwards;margin:2cqw 0}@keyframes load{from{width:0}to{width:100%}}@keyframes fade{to{opacity:0;visibility:hidden}}nav{position:absolute;bottom:2%;left:2%;right:2%;display:flex;align-items:center}#act{margin-left:auto}#pause{position:absolute;right:2%;top:2%}[hidden]{display:none}
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#030815;display:grid;place-items:center;height:100dvh;color:white;font: bold 2cqw Arial}main{width:min(100vw,177.77dvh);aspect-ratio:16/9;position:relative;overflow:hidden;container-type:inline-size;background:#081422}canvas,section,article{position:absolute;inset:0;width:100%;height:100%}section{background:linear-gradient(90deg,#040917 0%,#040917aa 30%,transparent 63%),url(cover.webp) center/cover;padding:6cqw}h1{font:italic 1000 8.2cqw/.85 Arial;letter-spacing:-.65cqw;margin:3cqw 0 1cqw;transform:skew(-6deg)}b{color:#52ffbf}small{letter-spacing:.35cqw;font-size:1.1cqw}p{font:1.55cqw/1.45 Arial;width:35cqw;color:#e1eafa;min-height:5cqw}button{font:italic 900 1.65cqw Arial;background:#102139e8;border:1px solid #ffffff50;color:white;transform:skew(-9deg);padding:1.25cqw 2cqw;cursor:pointer;margin:.3cqw}button:hover,button:active,.go{background:#54ffc0;color:#021829}.go{min-width:21cqw}article{background:#060b18;display:grid;place-content:center;text-align:center;animation:fade .4s 1.4s forwards}i{height:.35cqw;background:#54ffc0;animation:load 1.35s forwards;margin:2cqw 0}@keyframes load{from{width:0}to{width:100%}}@keyframes fade{to{opacity:0;visibility:hidden}}nav{position:absolute;bottom:2%;left:2%;right:2%;display:flex;align-items:center}#pause{position:absolute;right:2%;top:2%}[hidden]{display:none}
 body{height:100vh;height:100dvh;overflow:hidden}main{width:min(100vw,177.77vh);width:min(100vw,177.77dvh);font:700 1.55cqw Arial}
 #gate{background:linear-gradient(90deg,#030716 0%,#03071699 43%,transparent 76%),url(cover.webp) center/cover;animation:none;text-align:left;display:block;padding:13cqw 6cqw}
 #gate[hidden]{display:none}
@@ -31,7 +31,16 @@ button:focus-visible{outline:3px solid gold}
 #menu.manager p{width:60cqw;min-height:0;display:inline-block}
 #menu.manager .go{float:right;margin-top:1.5cqw}
 nav{bottom:1.8%}nav button{height:5.5cqw;min-width:6cqw;padding:.6cqw 1cqw;font-size:1.6cqw}
-#act{min-width:18cqw}#alt{margin-left:auto}#alt+#act{margin-left:.7cqw}
+nav{gap:.55cqw}
+nav button{height:5.7cqw;margin:.1cqw;min-width:7.2cqw;padding:.5cqw;font-size:1.42cqw;transform:skew(-6deg)}
+#assist{width:10.4cqw;font-size:1.23cqw}
+#floatBtn{position:absolute;left:32%;width:12%}
+#special{margin-left:auto;width:10cqw}
+#receiveBtn,#leap,#strike{width:11.5cqw}
+#leap{background:#e4f3ff;color:#0a142b}
+#strike{background:#ffb345;color:#101b29}
+nav button:active{filter:brightness(1.4);transform:scale(.96)}
+
 #exit{position:absolute;top:2%;left:2%}
 #skip{position:absolute;right:1%;top:8%}
 @media(orientation:portrait){main{transform:rotate(90deg);width:min(100dvh,177.77vw)}body{display:flex;align-items:center;justify-content:center}main{flex:none}}
@@ -44,8 +53,8 @@ nav{bottom:1.8%}nav button{height:5.5cqw;min-width:6cqw;padding:.6cqw 1cqw;font-
 </style><main>
 <canvas id="court" width=1440 height=810></canvas>
 <div id=hud hidden><button id=pause onclick="freeze()">Ⅱ</button><button id=exit onclick="home()">MENU</button>
-<nav><button id=l>◀ A</button><button id=r>D ▶</button><button id=assist onclick="toggleRun()">AUTO</button>
-<button id=alt onclick="other()">FLOAT</button><button id=act class=go onclick="hit()">TOSS</button></nav></div>
+<nav><button id=l>◀ A</button><button id=r>D ▶</button><button id=assist onclick="toggleRun()">MANUAL</button>
+<button id=floatBtn hidden>FLOAT · X</button><button id=special>TOSS · F</button><button id=receiveBtn>BUMP · K</button><button id=leap>JUMP · SPACE</button><button id=strike>SPIKE · J</button></nav></div>
 <section id=menu hidden></section>
 <div id="coach" hidden role="group" aria-label="YVZ tutorial audio">
 <button class="voice" onclick="toggleVoice()" aria-pressed="true">VOICE ON</button>
