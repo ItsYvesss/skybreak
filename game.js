@@ -55,10 +55,13 @@ let level=0,unlocked=0,auto=false,keys={},audio,playing=false,paused=false,score
 try{unlocked=Math.min(2,+localStorage.skycup||0)}catch{}
 level=unlocked
 function skipIntro(reveal=false){
+ // Keep the last frame under the wipe until the portrait has covered it.
+ if(reveal&&!movie.hidden&&movie.readyState>=2)c.drawImage(movie,0,0,1440,810)
  ++runId;opening=false;movie.pause();movie.hidden=true
  movie.onended=movie.onwaiting=movie.onerror=movie.onplaying=null
  music.pause();gate.hidden=skip.hidden=true;home()
- if(reveal)menu.animate([
+ if(reveal&&menu.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ for(const layer of [document.getElementById('hero'),menu])layer.animate([
   {clipPath:'polygon(-21% 0,-1% 0,-21% 100%,-21% 100%)',transform:'scale(1.055)'},
   {clipPath:'polygon(-21% 0,124% 0,103% 100%,-21% 100%)',transform:'scale(1)'}
  ],{duration:530,easing:'cubic-bezier(.22,.66,.24,1)'})
