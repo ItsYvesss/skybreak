@@ -96,10 +96,10 @@ function repeatVoice(){
  if(coachMuted)return toggleVoice()
  openAudio();say(coachLine)
 }
-function home(title='SKY<b>BREAK</b>',copy=stories[level]){
- stopLine();playing=false;paused=false;tut=false;hud.hidden=true;menu.hidden=false;menu.className=''
+function home(title='',copy=stories[level]){
+ cancelHold();stopLine();playing=false;paused=false;tut=false;hud.hidden=true;menu.hidden=false;menu.className=''
  menu.innerHTML=`<small><b>YVZ</b>　/　VOLLEYBALL　3 × 3</small><button class=top onclick="stopLine();opening=true;started=false;music.currentTime=0;launch()">↻　REPLAY INTRO</button>
- <h1>${title}</h1><small><b>STORY CUP</b>　/　0${level+1}　 VS　 ${teams[level]}</small><p>${copy}</p>
+ ${title?'<h1>'+title+'</h1>':'<h1 class="brand"><img src="logo.webp" alt="SKYBREAK"></h1>'}<small><b>STORY CUP</b>　/　0${level+1}　 VS　 ${teams[level]}</small><p>${copy}</p>
  <button class=go onclick="begin()">PLAY MATCH　▶</button><button onclick="guide()">TUTORIAL</button>
  <div class=mode>${teams.map((n,i)=>'<button '+(i>unlocked?'disabled':i===level?'class=active':'')+' onclick="level='+i+';home()">0'+(i+1)+'　'+n+'</button>').join('')}</div>
  <div class=mode><button onclick="manager()">TEAM MANAGER　›</button>　<small>ACE　<b>${squad[lineup[0]]}</b></small></div>`
@@ -124,7 +124,7 @@ function guide(){
  menu.className='manager'
  menu.innerHTML=`<small>VENOMS　/　TRAINING COURT</small><h1>FIRST <b>FLIGHT</b></h1>
  <button class=top onclick="home()">‹　MENU</button><canvas width=500 height=560 style="left:54%;top:6%;width:45%;height:92%;object-fit:contain"></canvas>
- <div style="width:50%;font:1.55cqw/1.45 Arial"><div style="padding:.8cqw 1cqw;margin:1.3cqw 0;border-left:.28cqw solid #54ffc0;background:#142b43"><b>YVZ　#10</b>　Hey, I’m YVZ! Welcome to Skybreak. I’ll show you how to play.</div><b>01　JUMP SERVE</b><br>F to toss. Jump with Space as the ball drops. Press J to spike just above your head.<br><br><b>02　DEFENSE</b><br>Press K to bump at waist height. X slides. Jump near the net to block.<br><br><b>03　ATTACK</b><br>Move with A/D or arrows. Jump under the set, then spike. Practice starts with auto-run on.<br><br>
+ <div style="width:50%;font:1.55cqw/1.45 Arial"><div style="padding:.8cqw 1cqw;margin:1.3cqw 0;border-left:.28cqw solid #54ffc0;background:#142b43"><b>YVZ　#10</b>　Hey, I’m YVZ! Welcome to Skybreak. I’ll show you how to play.</div><b>01　JUMP SERVE</b><br>Hold click or F to aim. Release to toss. Jump with Space, then click in the air to spike.<br><br><b>02　DEFENSE</b><br>Click on the ground to bump. Press Q to block near the net, or X to slide.<br><br><b>03　ATTACK</b><br>A/D to move. Practice starts with auto-run. On mobile, tap the court to bump or spike.<br><br>
  <button class=go onclick="begin(true)">START PRACTICE　▶</button></div>`
  portrait(menu.querySelector('canvas'),1)
  openAudio();say('hello')
@@ -138,13 +138,13 @@ const live=()=>playing&&!paused&&!['point','done','retry','land'].includes(phase
 const canTouch=()=>phase==='toss'||phase==='spike'||incoming()
 let drill='',notice='',lastVoice='',slideDir=1,aiTarget=6.3
 const tips={
- toss:'F  •  Toss the ball. Jump as it starts to fall.',
+ toss:'Hold click or F to aim. Release to toss.',
  jump:'SPACE  •  Jump up to meet the ball.',
- swing:'J  •  Swing when the ball reaches your hand.',
- dig:'K  •  Bump the ball with your forearms.',
+ swing:'CLICK  •  Swing when the ball reaches your hand.',
+ dig:'CLICK  •  Bump the ball with your forearms.',
  approach:'SPACE  •  Jump under the set.',
- spike:'J  •  Spike the ball in front of you.',
- block:'SPACE  •  Jump at the net to block.'
+ spike:'CLICK  •  Spike the ball in front of you.',
+ block:'Q  •  Block at the net.'
 }
 function coachCue(key){
  if(!tut||key===lastVoice)return
@@ -159,11 +159,11 @@ function begin(training=false){
 function toggleRun(){auto=!auto;assist.innerText=auto?'AUTO RUN':'MANUAL'}
 function freeze(){
  if(!playing)return
- paused=!paused;pause.innerText=paused?'▶':'Ⅱ';keys={}
+ cancelHold();paused=!paused;pause.innerText=paused?'▶':'Ⅱ';keys={}
  if(tut){if(paused){stopLine(false);voiceButtons()}else if(coachLine){openAudio();say(coachLine)}}
 }
 function reset(s){
- server=s;players=[[s?-4:-9.8,0,1],[-2.9,0,-1.7],[-6.6,0,-3],[s?9.35:6.7,0,1],[3,0,-1.7],[1.3,0,2]]
+ cancelHold();aim=null;server=s;players=[[s?-4:-9.8,0,1],[-2.9,0,-1.7],[-6.6,0,-3],[s?9.35:6.7,0,1],[3,0,-1.7],[1.3,0,2]]
  phase='serve';ball=s?[8.9,1.3,1]:[-9.25,1.3,1];trail=[];combo=power=t=slide=timer=flash=0;dur=1
  serveHit=false;cam=ball[0]*.135;aiTarget=6.3;drill='serve';lastVoice=notice=''
  coachCue('toss')
@@ -175,7 +175,72 @@ function note(a){msg=a;timer=.58;sound(235);shake=.065}
 function point(s){
  score.lastWinner=s;score[s]++;phase='point';t=0;note(s?'RIVAL POINT':'VENOMS +1');timer=1.22;sound(s?150:770,.37)
 }
-function serve(float=false){
+// A pointer, touch or F may own the toss. Cancel instead of serving on blur.
+let heldBy=null,heldAt=0,aim=null
+const getCharge=()=>heldBy===null?0:clamp((performance.now()-heldAt)/1050,0,1)
+function cancelHold(){heldBy=null;heldAt=0}
+function startHold(id){
+ if(!live()||phase!=='serve'||heldBy!==null)return
+ if(server){serve();return}
+ if(players[0].jump||players[0].dig)return
+ heldBy=id;heldAt=performance.now()
+}
+function releaseHold(id){
+ if(id!==heldBy||heldBy===null)return
+ const power=getCharge();cancelHold()
+ if(live()&&phase==='serve')serve(false,power)
+}
+// Use the same ballistic curve for the reticle and for the ball.
+function tossArc(q){
+ const gravity=8.25,top=3.65+q*2.8,velocity=Math.sqrt(2*gravity*(top-ball[1]))
+ const time=(velocity+Math.sqrt(2*gravity*(top-.14)))/gravity
+ const peakTime=velocity/gravity,dx=.86+q*.24
+ const peak=[ball[0]+dx*peakTime/time,top,ball[2]]
+ return {time,peak,peakTime,velocity,gravity,dx,q,origin:ball.slice(),target:[ball[0]+dx,.14,ball[2]]}
+}
+function drawTarget(){
+ if((phase!=='serve'&&phase!=='toss')||server||!live())return
+ const preview=phase==='serve'
+ if(preview&&(players[0].jump||players[0].dig))return
+ const arc=preview?tossArc(getCharge()):aim
+ if(!arc||(!preview&&t>arc.peakTime+.18))return
+ const [x,y]=proj(...arc.peak),charge=arc.q
+ const color=charge>.8?'#ffa540':'#ffde60'
+ c.save()
+ if(!preview)c.globalAlpha=clamp((arc.peakTime+.18-t)/.27,0,.86)
+ for(let j=1;j<22;j++){
+  const sec=arc.peakTime*j/21
+  if(!preview&&sec<t)continue
+  const [a,b]=proj(arc.origin[0]+arc.dx*sec/arc.time,arc.origin[1]+arc.velocity*sec-arc.gravity*sec*sec/2,arc.origin[2])
+  if(b<y+31)continue
+  dot(a,b,4.4,'#031228bd');dot(a,b,2.9,j%2?white:color)
+ }
+ c.translate(x,y);dot(0,0,24,'#04142ba9')
+ c.beginPath();c.arc(0,0,22,0,2*Math.PI);c.strokeStyle=white;c.lineWidth=2.4;c.stroke()
+ c.beginPath();c.arc(0,0,27,-Math.PI/2,2*Math.PI*charge-Math.PI/2);c.strokeStyle=color;c.lineWidth=4.5;c.stroke()
+ dot(0,0,4,color)
+ for(let i=0;i<4;i++){line([0,-14],[0,-33],3,white);c.rotate(Math.PI/2)}
+ const type=charge>.75?'HIGH':charge>.25?'MID':'LOW'
+ rect(42,-19,173,38,'#07152cf2')
+ label(type+'  /  '+arc.peak[1].toFixed(1)+' m',128,7,21,color)
+ if(preview){rect(42,21,173,27,'#07152ce8');label(heldBy===null?'HOLD TO TOSS':'RELEASE TO TOSS',128,40,15,white)}
+ c.restore()
+}
+function blockJump(){
+ if(!live()||heldBy!==null||slide>0)return
+ const p=players[0]
+ if(!p.jump)jump()
+ if(p.jump){p.blocking=true;p.swing=0}
+}
+function clickBall(){
+ if(!live())return
+ const p=players[0]
+ if(p.jump){p.blocking=false;spike()}
+ else bump()
+}
+
+function serve(float=false,charge=.4){
+ cancelHold()
  if(!live()||phase!=='serve')return
  let p=players[0]
  if(p.jump||p.dig)return
@@ -184,13 +249,14 @@ function serve(float=false){
  if(server){fly('enemyServe',[8.35,3.55,1],1.05,2);return}
  if(float){p.swing=.33;fly('receive',[6.3,1,1],1.55,3.55);return}
  // The toss continues all the way to the floor if the player misses.
- fly('toss',[-8.35,.14,1],2.02,4.05)
+ aim=tossArc(charge)
+ fly('toss',aim.target,aim.time,aim.gravity*aim.time*aim.time/8)
 }
 function jump(){
  if(!live())return
  const p=players[0]
- if(p.jump||slide>0)return
- p.jump=.001;p.dig=0;p.swing=0
+ if(p.jump||slide>0||heldBy!==null)return
+ p.blocking=false;p.jump=.001;p.dig=0;p.swing=0
  p.launch=phase==='toss'
  sound(320,.09)
 }
@@ -213,7 +279,7 @@ function bump(dive=false){
 }
 function startFeed(kind){
  drill=kind;lastVoice=notice='';timer=slide=0;trail=[];stopLine()
- let p=players[0];p.jump=p.dig=p.swing=0
+ let p=players[0];p.blocking=false;p.jump=p.dig=p.swing=0
  if(kind==='serve'){reset(0);return}
  if(kind==='set'){
   ball=[-2.9,2,-1.7];p[0]=-2.4;setBall()
@@ -260,7 +326,7 @@ function touchBall(){
   }
  }
  if(!incoming()&&phase!=='spike')return
- if(incoming()&&p[0]>-1.38&&air>.42&&!p.swing&&dx>-.06&&dx<1.04&&y>2.35&&y<2.39+air*1.34){
+ if(incoming()&&p.blocking&&p[0]>-1.38&&air>.42&&!p.swing&&dx>-.06&&dx<1.04&&y>2.35&&y<2.39+air*1.34){
   send('BLOCK',air>.8?3:2);return
  }
  if(!p.dig||air>0||y>(slide?1.12:1.54)||y<(slide?.16:.43)||dx<-.23||dx>(slide?1.62:1.16))return
@@ -306,9 +372,9 @@ function step(dt){
  if(tut&&canTouch()){
   if(phase==='toss'||phase==='spike'){
    if(phase==='spike'&&t/dur>.22&&lastVoice!=='spike')coachCue('approach')
-   if(phase==='toss'&&t/dur>.44&&lastVoice!=='swing')coachCue('jump')
-   if(players[0].jump&&t/dur>.54)coachCue(phase==='toss'?'swing':'spike')
-   dt*=t/dur>.42?.4:.8
+   if(phase==='toss'&&aim&&t>aim.peakTime+Math.sqrt(2*Math.max(0,aim.peak[1]-3.4)/aim.gravity)-.55&&lastVoice!=='swing')coachCue('jump')
+   if(players[0].jump>.12)coachCue(phase==='toss'?'swing':'spike')
+   dt*=t/dur>.27?.4:.8
   }else dt*=phase==='block'?.44:.54
  }
  t+=dt
@@ -328,13 +394,13 @@ function step(dt){
    if(phase==='serve'&&!server)dx=0
    else if(slide>0)dx=slideDir*dt*slide*(lineup[2]===2?24:18)
    else if(dir)dx=dir*v*dt
-   else if(phase==='toss')dx=p.launch&&p.jump?dt*1.3:0
+   else if(phase==='toss')dx=p.launch&&p.jump?dt*1.06:0
    else if(!auto)dx=0
   }
   p[0]+=dx
   if(!i)p[0]=clamp(p[0],-9.8,-.55)
   p.run=Math.abs(dx)>.001&&!p.jump;p.stride=(p.stride||0)+dx*3.8
-  if(p.jump){p.jump+=dt;if(p.jump>=.84){p.jump=0;p.launch=false}}
+  if(p.jump){p.jump+=dt;if(p.jump>=.84){p.jump=0;p.launch=false;p.blocking=false}}
   if(p.dig)p.dig=Math.max(0,p.dig-dt)
   if(p.swing)p.swing=Math.max(0,p.swing-dt)
  })
@@ -401,7 +467,7 @@ function player(p,i){
  let dig=(i===3&&phase==='receive'?clamp(1-(dur-t)*2,0,1):p.dig?Math.min(1,p.dig*7):0)
  let dive=!i&&slide>0?Math.min(1,slide*6):0
  let set=i===1&&phase==='pass'||i===4&&phase==='theirset'?clamp(1-(dur-t)*2.5,0,1):0
- let block=!i&&incoming()&&p[0]>-1.38&&air>0&&!p.swing
+ let block=!i&&p.blocking&&air>0&&!p.swing
  let stride=p.run?Math.sin(p.stride):0
  let crouch=dig*14+dive*15+(p.run?Math.abs(stride)*4:Math.sin(clock*4+i)*1.6)
  let swing=p.swing?clamp((.33-p.swing)/.19,0,1):0
@@ -453,6 +519,7 @@ function player(p,i){
 function draw(){
 cam+=(ball[0]*.104-cam)*.065;c.save();if(shake>0)c.translate(Math.random()*7,Math.random()*6)
 arena();[2,1,4,3,0,5].forEach(i=>player(players[i],i))
+drawTarget()
 let [x,y]=proj(...ball);dot(...proj(ball[0],0,ball[2]),15,'#12152666',5)
 trail.forEach((v,i)=>{c.globalAlpha=(1-i/15)*.68;line(proj(...v),proj(...(trail[i-1]||ball)),18-i,power===3?mint:'#ffe475')});c.globalAlpha=1
 c.translate(x,y);c.rotate(clock*6);dot(0,0,16,ink);dot(0,0,14,'#ffda39');for(let i=0;i<3;i++){c.rotate(2.094);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(7,-6,13,0);c.strokeStyle='#1354b6';c.lineWidth=5;c.stroke()}dot(-5,-6,4,'#ffffffcc');c.restore()
@@ -461,28 +528,45 @@ rect(410,20,620,68,ink);rect(603,20,78,68,mint);rect(759,20,78,68,colors[level])
  if(timer>0&&!(tut&&notice)){
   rect(550,132,340,50,ink);label(msg,720,167,29,mint)
  }
- rect(0,706,1440,104,'#061126f5')
+ const floorFade=c.createLinearGradient(0,652,0,810)
+ floorFade.addColorStop(0,'#02132900');floorFade.addColorStop(1,'#021329ad')
+ rect(0,652,1440,158,floorFade)
  if(tut&&notice){
   rect(356,126,728,52,ink);label(notice,720,161,23,white)
  }
  const status=phase==='serve'?(server?'THEIR SERVE':'YOUR SERVE'):phase==='toss'?'JUMP SERVE':phase==='spike'?'YOUR ATTACK':phase==='pass'?'SETTER':phase==='attack'&&combo%2?'COVER NET':phase==='dig'?'DEFENSE':phase==='block'?'AT THE NET':phase==='retry'?'RETRY':phase==='done'?'COMPLETE':'IN PLAY'
- floatBtn.hidden=phase!=='serve'||!!server||tut
- if(floatBtn.hidden)label(status,559,769,20,white)
- const serveText=phase==='serve'?(server?'READY · F':'TOSS · F'):'SLIDE · X'
- if(special.textContent!==serveText)special.textContent=serveText
+ const serving=phase==='serve',p=players[0]
+ const caption=heldBy!==null?'RELEASE TO TOSS':status
+ rect(536,733,278,48,'#041329d0');label(caption,675,765,22,white)
+ special.hidden=serving&&(server||tut)
+ const slideText=serving?'FLOAT · X':'SLIDE · X'
+ if(slideName.textContent!==slideText)slideName.textContent=slideText
+ const hitText=p.jump?'SPIKE':serving?(server?'READY':heldBy===null?'TOSS':'RELEASE'):'BUMP'
+ if(hitLabel.textContent!==hitText)hitLabel.textContent=hitText
  if(paused){rect(0,0,1440,810,'#040918ce');label('PAUSED',720,390,72,mint);label('TAP PAUSE OR PRESS ESC TO RESUME',720,450,25)}
 }
-function specialAction(){
- if(phase==='serve')serve()
- else bump(true)
+function mainPress(id){
+ if(phase==='serve'&&!players[0].jump)startHold(id)
+ else clickBall()
 }
-for(let [btn,key] of [[l,'a'],[r,'d']]){
+for(const [btn,key] of [[l,'a'],[r,'d']]){
  btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);keys[key]=true}
  btn.onlostpointercapture=()=>keys[key]=false
 }
-for(const [btn,fn] of [[floatBtn,()=>serve(true)],[special,specialAction],[leap,jump],[strike,spike],[receiveBtn,bump]]){
- btn.onpointerdown=e=>{e.preventDefault();fn()}
+for(const [btn,fn] of [[special,()=>phase==='serve'?serve(true):bump(true)],[leap,jump],[shield,blockJump]]){
+ btn.onpointerdown=e=>{if(e.button===0){e.preventDefault();fn()}}
  btn.onclick=e=>{if(e.detail===0)fn()}
+}
+for(const target of [document.getElementById('court'),strike]){
+ target.onpointerdown=e=>{
+  if(e.button!==0||!live())return
+  e.preventDefault()
+  target.setPointerCapture(e.pointerId)
+  mainPress(e.pointerId)
+ }
+ target.onpointerup=e=>releaseHold(e.pointerId)
+ target.onpointercancel=target.onlostpointercapture=e=>{if(heldBy===e.pointerId)cancelHold()}
+ target.onclick=e=>{if(e.detail===0){mainPress('activate');releaseHold('activate')}}
 }
 function keyName(e){return e.code==='ArrowLeft'?'a':e.code==='ArrowRight'?'d':e.key.toLowerCase()}
 onkeydown=e=>{
@@ -494,15 +578,14 @@ onkeydown=e=>{
  if(e.code==='Escape')return freeze()
  if(paused){if(e.code==='KeyM')home();return}
  switch(e.code){
- case 'KeyF':serve();break
+ case 'KeyF':startHold('keyboard');break
  case 'Space':case 'ArrowUp':case 'KeyW':e.preventDefault();jump();break
- case 'KeyJ':spike();break
- case 'KeyK':case 'KeyS':bump();break
+ case 'KeyQ':blockJump();break
  case 'KeyX':if(phase==='serve')serve(true);else bump(true);break
  }
 }
-onkeyup=e=>keys[keyName(e)]=false
-onblur=()=>{keys={};if(playing&&!paused)freeze()}
+onkeyup=e=>{keys[keyName(e)]=false;if(e.code==="KeyF")releaseHold("keyboard")}
+onblur=()=>{cancelHold();keys={};if(playing&&!paused)freeze()}
 let prev=0
 function loop(now){
  let dt=Math.min(.08,(now-prev)/1000);prev=now

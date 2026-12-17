@@ -1,7 +1,16 @@
 // SKYBREAK • First flight. Analytic motion keeps the cuts and contacts on the same frame at any refresh rate.
-const stadiumArt=new Image(),aceArt=new Image()
+const skyLogo=new Image(),stadiumArt=new Image(),aceArt=new Image()
 stadiumArt.src='arena.webp'
 aceArt.src='cover.webp'
+skyLogo.onload=()=>{
+ const icon=document.createElement('canvas')
+ icon.width=icon.height=96
+ icon.getContext('2d').drawImage(skyLogo,0,skyLogo.naturalHeight*.3,skyLogo.naturalHeight*.64,skyLogo.naturalHeight*.64,0,0,96,96)
+ const link=document.createElement('link')
+ link.rel='icon';link.href=icon.toDataURL()
+ document.head.appendChild(link)
+}
+skyLogo.src='logo.webp'
 const film=(()=>{
  const PI=Math.PI,TAU=PI*2,cos=Math.cos,sin=Math.sin,lerp=(a,b,k)=>a+(b-a)*k
  const sat=x=>Math.min(1,Math.max(0,x)),unit=(x,a,b)=>sat((x-a)/(b-a)),ease=k=>k*k*(3-2*k),smooth=(x,a,b)=>ease(unit(x,a,b))
@@ -341,12 +350,15 @@ const film=(()=>{
   c.translate(720,400);c.rotate(-.05*(1-at(8.16,9.44)));c.transform(1,0,-.076,1,0,0)
   const s=1.08-.12*at(8.16,9.69);c.scale(s,s)
   c.shadowColor='#010619';c.shadowBlur=14
-  word('SKY',-122-820*k,61,178,ice,'right');word('BREAK',-116+910*k,61,178,aqua,'left')
-  word('Y V Z      /      V O L L E Y B A L L',0,-116-k*122,23,ice)
+  if(skyLogo.naturalWidth){
+   let w=1110+660*k
+   c.drawImage(skyLogo,-w/2,-w/6-31,w,w/3)
+  }else word('SKYBREAK',0,61,178,ice)
+  word('Y V Z      /      V O L L E Y B A L L',102,-156-k*122,23,ice)
   c.shadowBlur=0
   const width=at(8.08,8.97)*506
-  rect(-width,101,width*2,3,aqua)
-  if(width>0)flare(width,102,92,'#c0ffdf81')
+  rect(-width,189,width*2,3,aqua)
+  if(width>0)flare(width,190,92,'#c0ffdf81')
   c.restore()
  }
  function drawAt(seconds){
