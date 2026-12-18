@@ -50,7 +50,7 @@ function launch(){
    if(id!==runId)return
    const seconds=Math.max(offset,(now-zero)/1000)
    if(seconds>=10){skipIntro(true);return}
-   if(Math.abs(music.currentTime-seconds)>.2&&(!music.paused||soundOn))music.currentTime=seconds
+   if(!music.paused&&music.readyState>=2&&Math.abs(music.currentTime-seconds)>.2)music.currentTime=seconds
    film(seconds)
    requestAnimationFrame(frame)
   }

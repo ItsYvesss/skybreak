@@ -44,7 +44,6 @@ const mountLocker=(()=>{
   // nearest exposed strip of wall or window, leaving the rest of the room still.
   backdrop.fillStyle='#281e1a'
   backdrop.fill(outline,'evenodd')
-  backdrop.fill(new Path2D(sky))
   const pixels=backdrop.getImageData(0,0,660,887)
   const mask=new Uint32Array(pixels.data.buffer)
   backdrop.drawImage(image,0,0)
@@ -63,10 +62,16 @@ const mountLocker=(()=>{
   }
   backdrop.putImageData(bg,0,0)
   // The head turns in front of the neck and the sunlit window.
-  backdrop.save()
-  backdrop.clip(new Path2D(sky))
-  backdrop.drawImage(image,979,16,94,235,753,16,231,235)
-  backdrop.restore()
+  const light=document.createElement('canvas')
+  light.width=302;light.height=283
+  const pane=light.getContext('2d')
+  pane.translate(-720,0)
+  pane.shadowBlur=22;pane.shadowColor='black'
+  pane.fill(new Path2D(sky))
+  pane.shadowBlur=0
+  pane.globalCompositeOperation='source-in'
+  pane.drawImage(image,977,0,110,283,720,0,302,283)
+  backdrop.drawImage(light,720,0)
   const torso=joint(root,'torsoIdle',887,760)
   const body=surface(torso,550,158,650,729)
   body.save();body.clip(outline,'evenodd');body.drawImage(image,0,0);body.restore()
