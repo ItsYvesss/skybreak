@@ -15,16 +15,35 @@ Use portrait or landscape. Drag the stick left or right and release to stop. Pus
 | Spike | Tap Spike or click in the air |
 | Bump | Tap Bump or click on the ground |
 | Block | Tap Block or press Q at the net |
+| Basic serve | Tap Basic or press B before tossing |
 | Slide or float serve | Tap Slide or Float, or press X |
 | Replay tutorial line | R |
 | Pause | Esc |
 
 The reticle shows the predicted peak of your toss. Tap for a low toss or hold for a higher toss. Jump as the ball drops, then click as it comes within reach of your hitting shoulder.
 
-Matches start with manual movement. Training starts with auto-run and slows the ball for practice. Toggle running assistance at any time.
+Matches default to manual movement. Options can set auto-run for future matches. Training starts with auto-run and slows the ball for practice. Toggle running assistance at any time.
 
 ## Jump skills
 
-Venoms earns one skill point (SP) each time the team scores in a Story Cup match. Practice does not award SP. Open Skills from the menu or before either team serves. Spending one SP raises the ace’s jump by one level. Progress saves in this browser and follows the ace slot when players swap.
+Venoms earns one skill point (SP) each time the team scores in Story, Quick Match or the tournament. Practice does not award SP. Open Skills from the menu or before either team serves. Spending one SP raises the ace’s jump by one level. Progress saves in this browser and follows the ace slot when players swap.
 
 The fifth upgrade unlocks Boom Jump. Jump normally and hit near your peak with the ball above and slightly in front of you for a faster Boom Spike or Boom Serve. Use Preview Boom on the Skills screen to see it in action without spending points.
+
+## Clubhouse
+
+The locker room opens directly. Tap the SKYBREAK logo or choose Options → Play intro to replay the ten-second film with music. Match opens Story, Tournament, Quick Match and Training.
+
+* Win against Ember, Frost and Eclipse in order to finish Story. Quick Match lets you practice against any of them without changing chapter progress.
+* You start with 100 coins. The tournament costs 100 coins to unlock once. Win three matches in the eight-team bracket to take the cup. After a loss or a title, start another bracket for free.
+* Score a point to get 10 coins and 1 SP. A win earns 50 extra coins. Winning the cup adds 150 coins and a trophy. Training gives no rewards.
+* Collect 40 coins once per local day and claim completed missions. Shop kits change your team on court. Sign Ren or Sora in Recruit, then go to Manage Players → Substitution and tap a starter and a bench player to swap them.
+* All progress is local to the current browser. Clearing site data resets your club.
+
+## Voices
+
+Before a match, Coach Renji and YVZ speak four lines. Replay, advance, mute or skip the scene. Dialogue uses the device's available English speech voices. Captions advance even if speech is unavailable. The tutorial plays the bundled ElevenLabs recording.
+
+## Testing
+
+Run `node tests/club.cjs` from the repository root for a headless check of the tournament, club economy, story unlocks, roster, dialogue and serving. The test uses stand-ins for browser graphics, storage and audio.
