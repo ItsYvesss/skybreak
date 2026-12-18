@@ -13,7 +13,7 @@
 #club .presetName svg{width:1.18em;height:1.18em;stroke-width:3.4}
 #club .presetTools{gap:.8em;position:absolute;bottom:0;width:100%}
 #club .presetTools button{font-size:1.08em}
-#club .presetTools button:has(svg:only-child){border-radius:50%;padding:.85em;background:#17162185}
+#club .presetTools button:not(.yellow):has(svg:only-child){border-radius:50%;padding:.85em;background:#17162185}
 #club .trio{gap:.8em}
 #club .profileDots{gap:.55em;margin:1em 0 .25em}
 #club .profileDots span{background:#ffffff60;width:.35em;height:.35em;border-radius:50%}
@@ -60,7 +60,7 @@
 #club .specialty{position:absolute;left:8%;bottom:calc(8% + env(safe-area-inset-bottom));font-size:1.44cqw;background:linear-gradient(90deg,#201536e3,#22153793 80%,transparent);border:0;padding:.45em .92em .45em .6em;text-align:left;z-index:1}
 #club .specialty svg{background:#231334;border:.08em solid #dab0ff;border-radius:30%;color:#e8c9ff;font-size:1.64em;padding:.19em;box-shadow:0 0 .6em #a95afc9c}
 #club .specialty small{color:#e4c6ff;font-size:.72em;margin-bottom:.24em}
-#club .playerPanel{font-size:min(1.34cqw,2.85cqh);position:absolute;inset:0 0 0 52%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;background:linear-gradient(180deg,#0a080dc2,#15131b73 38%,#090711b8 62%,#06050cf2);border-left:1px solid #fff2;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin}
+#club .playerPanel{font-size:min(1.34cqw,2.85cqh);position:absolute;inset:0 0 0 52%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;background:linear-gradient(180deg,#0a080dc2,#15131b73 38%,#090711b8 62%,#06050cf2);border-left:1px solid #fff2;display:flex;flex-direction:column;overflow:auto;overflow-x:hidden;scrollbar-width:thin}
 #club .playerPanel,#club .playerPanel *{touch-action:pan-y}
 #club .playerTop{display:flex;align-items:center;gap:.72em;padding:1.05em 1.55em;min-height:16%;background:#0b081326}
 #club .playerTop .crest{font-size:1.65em;border-width:.12em;border-bottom-color:transparent;transform:rotate(-2deg)}
@@ -96,7 +96,8 @@
 #club .breakTicks span.on{background:#5cefe2}
 #club .breakNote{padding-top:0;color:var(--yellow);font-weight:500}
 #club .breakNote small{color:#e4ded9}
-#club .infoPane{padding:1.1em 1.65em}
+#club .infoPane{padding:1.1em 1.65em;min-width:0}
+#club .infoPane p{max-width:100%}
 #club .infoPane h2{font-size:1.45em;color:var(--yellow)}
 #club .infoPane .row{padding:.7em .2em;font-weight:400}
 #club .infoPane .row strong{color:#ffe9b9;font-weight:500}
@@ -122,7 +123,7 @@
  #club .profileDots{display:none}
  #club .presetTools{position:static}
  #club .presetTools button{font-size:.92em;padding:.73em 1em}
- #club .presetTools button:has(svg:only-child){padding:.7em}
+ #club .presetTools button:not(.yellow):has(svg:only-child){padding:.7em}
  #club .collection{width:100%;height:auto;min-height:57cqw;flex:1}
  #club .filters{padding:.42em}
  #club .filters select{padding:.45em .6em;font-size:.94em}

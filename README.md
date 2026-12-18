@@ -37,8 +37,16 @@ The locker room opens directly. Tap the SKYBREAK logo or choose Options → Play
 * Win against Ember, Frost and Eclipse in order to finish Story. Quick Match lets you practice against any of them without changing chapter progress.
 * You start with 100 coins. The tournament costs 100 coins to unlock once. Win three matches in the eight-team bracket to take the cup. After a loss or a title, start another bracket for free.
 * Score a point to get 10 coins and 1 SP. A win earns 50 extra coins. Winning the cup adds 150 coins and a trophy. Training gives no rewards.
-* Collect 40 coins once per local day and claim completed missions. Shop kits change your team on court. Sign Ren or Sora in Recruit, then go to Manage Players → Substitution and tap a starter and a bench player to swap them.
+* Collect 40 coins once per local day and claim completed missions. Shop kits change your team on court. Open Recruit to preview a player and sign them with coins.
 * All progress is local to the current browser. Clearing site data resets your club.
+
+## Manage Players
+
+Tap a player to open Growth. Spend 10 coins for +5 in a stat, up to eight times per stat. The minus button refunds each purchase in full. Winning with a player earns one Grit fragment for them. Two fragments unlock one permanent Breakthrough, adding 2 to all four stats, up to five times.
+
+Attack speeds up spikes and jump serves. Defense improves dig duration and reach. Speed changes movement on court. Jump adds to the vertical jump you already earned through Skills. The ace contributes 70% of each team rating, and the other two starters contribute 15% each.
+
+Use the arrows beside Preset to switch between three saved starting lineups. Preset Management lets you pick a slot on the left and its replacement on the right. You can also tap Starter or Bench in a signed player's profile to choose their position. Skills stay with the ace slot. Growth stays with the player.
 
 ## Voices
 

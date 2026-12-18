@@ -159,7 +159,7 @@ function athletePane(id){
 function athletePage(msg='',changed=-1){
  const id=chosenPlayer,owned=accessiblePlayers().includes(id),slot=lineup.indexOf(id),index=rosterIds.indexOf(id)
  const [pos,height,base,title]=athletes[id]
- const status=owned?btn(ico('team')+'<small>'+(slot<0?'Bench':'Starter '+(slot+1))+'</small>','playerTab=4;athletePage()',slot>=0?'activeP':''):btn(ico('lock')+coin(recruits[id-5][4]),'signAthlete()','yellow',profile.coins<recruits[id-5][4],'Sign '+squad[id])
+ const status=owned?btn(ico('team')+'<small>'+(slot<0?'Bench':'Starter '+(slot+1))+'</small>','playerTab=4;athletePage()',slot>=0?'activeP':''):btn('<b>Sign</b>'+coin(recruits[id-5][4]),'signAthlete()','yellow',profile.coins<recruits[id-5][4],'Sign '+squad[id])
  const favorite=btn(ico('star')+'<small>Favorite</small>','favoritePlayer()','starToggle '+(profile.favorites.includes(id)?'activeP':''))
  const tabs=['Growth','Information','Characteristics','Mastery'].map((t,i)=>btn(t,'playerTab='+i+';athletePage()',playerTab===i?'activeP':'')).join('')
  const prev=btn(ico('back'),'inspectAthlete('+rosterIds[(index+7)%8]+',detailReturn)','moveCard prevCard',false,'Previous player')
