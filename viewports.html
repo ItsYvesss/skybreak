@@ -1,0 +1,6 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>SKYBREAK · Responsive layout checks</title>
+<style>body{background:#242a35;color:white;font:16px system-ui}iframe{border:0;position:absolute;top:55px;left:10px}#wide{left:425px}button{padding:6px;margin-right:10px}</style>
+<button onclick="size(390,844,844,390)">Phone</button><button onclick="size(360,640,740,320)">Small phone</button><button onclick="size(360,540,640,360)">Compact</button><button onclick="size(412,820,900,412)">Large phone</button>
+<iframe title="Portrait" id="tall" src="./" width=390 height=844></iframe>
+<iframe title="Landscape" id="wide" src="./" width=844 height=390></iframe>
+<script>function size(w,h,x,y){tall.width=w;tall.height=h;wide.width=x;wide.height=y}</script></html>

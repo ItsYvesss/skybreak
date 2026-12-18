@@ -1,6 +1,9 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" href="logo.webp" as="image">
+<meta name="theme-color" content="#040c1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>SKYBREAK • YVZ Volleyball</title>
 <link rel="stylesheet" href="hero.css">
 <link rel="preload" href="cover.webp" as="image">
@@ -52,7 +55,6 @@ nav button:active{transform:scale(.94);background:#ffdc72;color:#001b37}
 #court{cursor:pointer}
 #exit{position:absolute;top:2%;left:2%}
 #skip{position:absolute;right:2%;top:8%;padding:.65cqw 1.35cqw;font-size:1.16cqw;letter-spacing:.12cqw;background:#061524aa;color:white;border-color:#98eff787}
-@media(orientation:portrait){main{transform:rotate(90deg);width:min(100dvh,177.77vw)}body{display:flex;align-items:center;justify-content:center}main{flex:none}}
 #coach{position:absolute;right:2%;top:13%;z-index:3;background:#071423df;padding:.28cqw;transform:skew(-6deg)}
 #coach button{font-size:1.1cqw;padding:.85cqw 1cqw;transform:none;margin:.1cqw}
 #coach .voice[aria-pressed=true]{color:#54ffc0;background:#123633}
@@ -60,18 +62,25 @@ nav button:active{transform:scale(.94);background:#ffdc72;color:#001b37}
 #hud:not([hidden]) ~ #coach{top:2.4%;right:10%}
 #coach button:active{opacity:.7}
 #movie{position:absolute;inset:0;width:100%;height:100%;background:#040b19;pointer-events:none}
-</style><link rel="stylesheet" href="skills.css"><main>
+</style><link rel="stylesheet" href="skills.css"><link rel="stylesheet" href="mobile.css"><main>
 <canvas id="court" width=1440 height=810></canvas>
 <video id="movie" src="opening.mp4" preload="auto" playsinline disablepictureinpicture hidden></video>
-<div id=hud hidden><button id=pause onclick="freeze()">Ⅱ</button><button id=exit onclick="home()">MENU</button>
+<div id=hud hidden><button id=pause aria-label="Pause or resume" onclick="freeze()">Ⅱ</button><button id=exit onclick="home()">MENU</button>
 <button id="skillHUD" hidden onclick="showSkills()">SKILLS</button>
+<div id="pocketScore">
+ <div class="scoreline">VENOMS <strong id="pocketLeft"></strong><span>VS</span><strong id="pocketRight"></strong><span id="pocketTeam"></span></div>
+ <div id="pocketMode"></div>
+</div>
+<div id="pocketStatus"><strong id="pocketInfo"></strong><span id="pocketHint"></span></div>
 <nav>
- <button id=l aria-label="Move left A"><svg viewBox="0 0 32 32"><path d="M22 5 10 16l12 11"/></svg>A</button>
- <button id=r aria-label="Move right D"><svg viewBox="0 0 32 32"><path d="M10 5 22 16 10 27"/></svg>D</button>
+ <div id="stick" role="slider" aria-label="Glide left or right to move" tabindex="0" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+  <div class="rail"><svg viewBox="0 0 140 40" aria-hidden="true"><path d="M24 10 14 20 24 30 M116 10 126 20 116 30 M35 20H105"/></svg></div>
+  <div class="puck"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="two" d="M11 9 4 16 11 23M21 9 28 16 21 23"/><path class="one" d="M5 16H26M17 7 26 16 17 25"/></svg></div>
+ </div>
  <button id=assist onclick="toggleRun()">MANUAL</button>
  <button id=special><svg viewBox="0 0 32 32"><path d="M3 15h24m-8-8 8 8-8 8M4 21h8M2 25h5"/></svg><span id=slideName>FLOAT · X</span></button>
- <button id=shield><svg viewBox="0 0 32 32"><path fill="currentColor" stroke-width="1" d="M4 6 16 2l12 4c0 13-4 19-12 24C8 25 4 19 4 6Z"/></svg>BLOCK · Q</button>
- <button id=leap><svg viewBox="0 0 32 32"><path d="M7 16 16 5l9 11m-9-10v21M5 25v-4m22 4v-4"/></svg>JUMP · SPACE</button>
+ <button id=shield><svg viewBox="0 0 32 32"><path fill="currentColor" stroke-width="1" d="M4 6 16 2l12 4c0 13-4 19-12 24C8 25 4 19 4 6Z"/></svg><span>BLOCK<kbd> · Q</kbd></span></button>
+ <button id=leap><svg viewBox="0 0 32 32"><path d="M7 16 16 5l9 11m-9-10v21M5 25v-4m22 4v-4"/></svg><span>JUMP<kbd> · SPACE</kbd></span></button>
  <button id=strike><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M16 16Q11 8 17 3M16 16Q9 22 4 19M16 16Q25 15 26 24M10 5Q6 10 10 19M11 28Q17 28 21 17M28 12Q23 7 15 9" stroke-width="2"/></svg><span id=hitLabel>TOSS</span></button>
 </nav>
 </div>

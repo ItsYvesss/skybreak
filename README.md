@@ -4,13 +4,13 @@ YVZ’s side-view 3v3 volleyball game. Serve the repository root as a static web
 
 ## Controls
 
-Play in landscape. Click the court or use the round action buttons.
+Use portrait or landscape. Drag the stick left or right and release to stop. Push it farther to run faster. You can jump or hit with another finger while moving.
 
 | Action | Control |
 | --- | --- |
-| Move | A / D or arrows |
-| Aim and toss | Hold left click or F, then release |
-| Start a receiving rally | Click or F |
+| Move | Glide the stick, A / D or arrow keys |
+| Aim and toss | Hold Toss, left click or F, then release |
+| Receive a serve | Automatic after a two-second countdown |
 | Jump | Space, W or Up |
 | Spike | Click in the air |
 | Bump | Click on the ground |

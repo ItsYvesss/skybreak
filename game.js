@@ -131,7 +131,7 @@ function repeatVoice(){
  openAudio();say(coachLine)
 }
 function home(title='',copy=stories[level]){
- inSkills=between=false;cancelHold();stopLine();playing=false;paused=false;tut=false;hud.hidden=true;menu.hidden=false;menu.className=''
+ inSkills=between=false;clearControls();stopLine();playing=false;paused=false;tut=false;hud.hidden=true;menu.hidden=false;menu.className=''
  menu.innerHTML=`<small><b>YVZ</b>　/　VOLLEYBALL　3 × 3</small><button class=top onclick="stopLine();opening=true;started=false;music.currentTime=0;launch()">↻　REPLAY INTRO</button>
  ${title?'<h1>'+title+'</h1>':'<h1 class="brand"><img src="logo.webp" alt="SKYBREAK"></h1>'}<small><b>STORY CUP</b>　/　0${level+1}　 VS　 ${teams[level]}</small><p>${copy}</p>
  <button class=go onclick="begin()">PLAY MATCH　▶</button><button onclick="guide()">TUTORIAL</button>
@@ -155,17 +155,18 @@ function manager(sel=-1){
 }
 function swap(a,b){if(a<0)return manager(b);[lineup[a],lineup[b]]=[lineup[b],lineup[a]];try{localStorage.skyTeam=JSON.stringify(lineup)}catch{}manager()}
 function guide(){
- menu.className='manager'
+ menu.className='manager guide'
  menu.innerHTML=`<small>VENOMS　/　TRAINING COURT</small><h1>FIRST <b>FLIGHT</b></h1>
  <button class=top onclick="home()">‹　MENU</button><canvas width=500 height=560 style="left:54%;top:6%;width:45%;height:92%;object-fit:contain"></canvas>
- <div style="width:50%;font:1.55cqw/1.45 Arial"><div style="padding:.8cqw 1cqw;margin:1.3cqw 0;border-left:.28cqw solid #54ffc0;background:#142b43"><b>YVZ　#10</b>　Hey, I’m YVZ! Welcome to Skybreak. I’ll show you how to play.</div><b>01　JUMP SERVE</b><br>Hold click or F to aim. Release to toss. Jump with Space, then click in the air to spike.<br><br><b>02　DEFENSE</b><br>Click on the ground to bump. Press Q to block near the net, or X to slide.<br><br><b>03　ATTACK</b><br>A/D to move. Practice starts with auto-run. On mobile, tap the court to bump or spike.<br><br>
+ <div style="width:50%;font:1.55cqw/1.45 Arial"><div style="padding:.8cqw 1cqw;margin:1.3cqw 0;border-left:.28cqw solid #54ffc0;background:#142b43"><b>YVZ　#10</b>　Hey, I’m YVZ! Welcome to Skybreak. I’ll show you how to play.</div><b>01　JUMP SERVE</b><br>Hold Toss for height, then release. Jump and tap Spike in the air.<br><br><b>02　DEFENSE</b><br>Tap Bump on the ground. Use Block (Q) at the net or Slide (X) to dive.<br><br><b>03　ATTACK</b><br>Glide the stick or use A/D. Practice starts with auto-run. Rivals serve automatically.<br><br>
  <button class=go onclick="begin(true)">START PRACTICE　▶</button></div>`
  portrait(menu.querySelector('canvas'),1)
  openAudio();say('hello')
 }
 function sound(f,len=.16){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.35,audio.currentTime+len);g.gain.value=.16;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+len);o.start();o.stop(audio.currentTime+len)}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
-const direction=()=>Number(!!keys.d)-Number(!!keys.a)
+const serveDelay=2
+const direction=()=>axis||(Number(!!keys.d)-Number(!!keys.a))
 const lift=p=>p.jump?Math.sin(Math.PI*p.jump/.84):0
 const incoming=()=>phase==='dig'||phase==='block'
 const live=()=>playing&&!paused&&!['point','done','retry','land','net'].includes(phase)
@@ -182,19 +183,24 @@ const tips={
 }
 function coachCue(key){
  if(!tut||key===lastVoice)return
- lastVoice=key;notice=tips[key];say(key)
+ lastVoice=key
+ notice=(touchInput.matches||verticalScreen.matches)?{
+  toss:'Hold Toss to aim, then release.',jump:'Tap Jump to meet the ball.',swing:'Tap Spike when the ball reaches your hand.',
+  dig:'Tap Bump as the ball drops.',approach:'Tap Jump under the set.',spike:'Tap Spike just above your head.',block:'Tap Block at the net.'
+ }[key]:tips[key]
+ say(key)
 }
 function begin(training=false){
  if(opening)return
  inSkills=between=false
  stopLine();openAudio()
- tut=training;auto=tut;keys={};assist.innerText=auto?'AUTO RUN':'MANUAL'
+ tut=training;auto=tut;clearControls();assist.innerText=auto?'AUTO RUN':'MANUAL'
  prev=0;slowFrames=0;resolution(preferredWidth());score=[0,0];playing=true;paused=false;pause.innerText='Ⅱ';menu.hidden=true;hud.hidden=false;reset(0)
 }
 function toggleRun(){auto=!auto;assist.innerText=auto?'AUTO RUN':'MANUAL'}
 function freeze(){
  if(!playing)return
- cancelHold();paused=!paused;pause.innerText=paused?'▶':'Ⅱ';keys={}
+ clearControls();paused=!paused;pause.innerText=paused?'▶':'Ⅱ';prev=0;paintedPause=false
  if(tut){if(paused){stopLine(false);voiceButtons()}else if(coachLine){openAudio();say(coachLine)}}
 }
 function reset(s){
@@ -219,7 +225,7 @@ const getCharge=()=>heldBy===null?0:clamp((performance.now()-heldAt)/1050,0,1)
 function cancelHold(){heldBy=null;heldAt=0}
 function startHold(id){
  if(!live()||phase!=='serve'||heldBy!==null)return
- if(server){serve();return}
+ if(server)return
  if(players[0].jump||players[0].dig)return
  heldBy=id;heldAt=performance.now()
 }
@@ -253,7 +259,7 @@ function drawTarget(){
   if(b<y+31)continue
   dot(a,b,4.4,'#031228bd');dot(a,b,2.9,j%2?white:color)
  }
- c.translate(x,y);dot(0,0,24,'#04142ba9')
+ c.translate(x,y);if(verticalScreen.matches)c.scale(1.65,1.65);dot(0,0,24,'#04142ba9')
  c.beginPath();c.arc(0,0,22,0,2*Math.PI);c.strokeStyle=white;c.lineWidth=2.4;c.stroke()
  c.beginPath();c.arc(0,0,27,-Math.PI/2,2*Math.PI*charge-Math.PI/2);c.strokeStyle=color;c.lineWidth=4.5;c.stroke()
  dot(0,0,4,color)
@@ -261,7 +267,7 @@ function drawTarget(){
  const type=charge>.75?'HIGH':charge>.25?'MID':'LOW'
  rect(42,-19,173,38,'#07152cf2')
  label(type+'  /  '+arc.peak[1].toFixed(1)+' m',128,7,21,color)
- if(preview){rect(42,21,173,27,'#07152ce8');label(heldBy===null?'HOLD TO TOSS':'RELEASE TO TOSS',128,40,15,white)}
+ if(preview&&!verticalScreen.matches){rect(42,21,173,27,'#07152ce8');label(heldBy===null?'HOLD TO TOSS':'RELEASE TO TOSS',128,40,15,white)}
  c.restore()
 }
 function blockJump(){
@@ -280,11 +286,11 @@ function clickBall(){
 function serve(float=false,charge=.4){
  cancelHold()
  if(!live()||phase!=='serve')return
+ if(server){sound(420);fly('enemyServe',[8.35,3.55,1],1.05,2);return}
  let p=players[0]
  if(p.jump||p.dig)return
  if(tut){if(float)return;stopLine();notice='Watch the toss.'}
  sound(420)
- if(server){fly('enemyServe',[8.35,3.55,1],1.05,2);return}
  if(float){p.swing=.33;fly('receive',[6.3,1,1],1.55,3.55);return}
  // The toss continues all the way to the floor if the player misses.
  aim=tossArc(charge)
@@ -313,7 +319,7 @@ function bump(dive=false){
  p.swing=0;p.dig=dive?.58:.48
  if(dive){
   slide=.47
-  slideDir=direction()||Math.sign(ball[0]-p[0])||1
+  slideDir=Math.sign(direction())||Math.sign(ball[0]-p[0])||1
  }
  sound(135,.07)
 }
@@ -510,6 +516,8 @@ function step(dt){
  })
  slide=Math.max(0,slide-dt)
  if(phase==='serve'){
+  // The match clock freezes during pause and while the skills screen is open.
+  if(server&&t+1e-8>=serveDelay){serve();return}
   if(!server)ball=[players[0][0]+.56,1.28+lift(players[0])*(players[0].vertical||1.3),1]
   return
  }
@@ -663,38 +671,96 @@ if(fireball&&trail.length){
 }
 drawOrb(x,y,clock*(fireball?17:6));c.restore()
 if(flash>0)rect(0,0,1440,810,'rgba(100,255,221,'+flash+')')
-rect(410,20,620,68,ink);rect(603,20,78,68,mint);rect(759,20,78,68,colors[level]);label('VENOMS',506,65,31);label(teams[level],932,65,30);label(score[0],642,70,45,ink);label(score[1],798,70,45);label('VS',720,64,24);label(tut?'TRAINING':'FIRST TO 5',720,114,18)
+if(!verticalScreen.matches){rect(410,20,620,68,ink);rect(603,20,78,68,mint);rect(759,20,78,68,colors[level]);label('VENOMS',506,65,31);label(teams[level],932,65,30);label(score[0],642,70,45,ink);label(score[1],798,70,45);label('VS',720,64,24);label(tut?'TRAINING':'FIRST TO 5',720,114,18)}
  boomBanner()
- if(timer>0&&!(tut&&notice)&&!(!tut&&impact?.boom&&!reducedMotion&&msg===impact.title)){
+ if(!verticalScreen.matches&&timer>0&&!(tut&&notice)&&!(!tut&&impact?.boom&&!reducedMotion&&msg===impact.title)){
   rect(514,132,412,50,ink);label(msg,720,167,29,msg.startsWith('BOOM')||msg.endsWith(' SP')?gold:mint)
  }
  const floorFade=c.createLinearGradient(0,652,0,810)
  floorFade.addColorStop(0,'#02132900');floorFade.addColorStop(1,'#021329ad')
  rect(0,652,1440,158,floorFade)
- if(tut&&notice){
+ if(!verticalScreen.matches&&tut&&notice){
   rect(356,126,728,52,ink);label(notice,720,161,23,white)
  }
  const status=phase==='serve'?(server?'THEIR SERVE':'YOUR SERVE'):phase==='toss'?'JUMP SERVE':phase==='spike'?'YOUR ATTACK':phase==='pass'?'SETTER':phase==='attack'&&combo%2?'COVER NET':phase==='dig'?'DEFENSE':phase==='block'?'AT THE NET':phase==='retry'?'RETRY':phase==='done'?'COMPLETE':'IN PLAY'
  const serving=phase==='serve',p=players[0]
- const caption=heldBy!==null?'RELEASE TO TOSS':status
- rect(536,733,278,48,'#041329d0');label(caption,675,765,22,white)
- const hideSlide=!!(serving&&(server||tut))
+ const receiving=serving&&server
+ const caption=receiving?'THEIR SERVE  •  '+Math.ceil(serveDelay-t):heldBy!==null?'RELEASE TO TOSS':status
+ if(verticalScreen.matches)phoneScore(caption)
+ else{
+  rect(557,733,270,48,'#041329d0');label(caption,692,765,22,white)
+  if(receiving)rect(557,778,270*(1-t/serveDelay),3,gold)
+ }
+ const hideSlide=!!(serving&&!server&&tut)
  if(special.hidden!==hideSlide)special.hidden=hideSlide
- const slideText=serving?'FLOAT · X':'SLIDE · X'
+ const slideText=(serving&&!server?'FLOAT':'SLIDE')+(touchInput.matches||verticalScreen.matches?'':' · X')
  if(slideName.textContent!==slideText)slideName.textContent=slideText
- const hitText=p.jump?(p.boom&&!p.blocking?'BOOM':'SPIKE'):serving?(server?'READY':heldBy===null?'TOSS':'RELEASE'):'BUMP'
+ const hitText=p.jump?(p.boom&&!p.blocking?'BOOM':'SPIKE'):serving&&!server?(heldBy===null?'TOSS':'RELEASE'):'BUMP'
  if(hitLabel.textContent!==hitText)hitLabel.textContent=hitText
  if(paused){rect(0,0,1440,810,'#040918ce');label('PAUSED',720,390,72,mint);label('TAP PAUSE OR PRESS ESC TO RESUME',720,450,25)}
 }
 function mainPress(id){
- if(phase==='serve'&&!players[0].jump)startHold(id)
+ if(phase==='serve'&&!server&&!players[0].jump)startHold(id)
  else clickBall()
 }
-for(const [btn,key] of [[l,'a'],[r,'d']]){
- btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);keys[key]=true}
- btn.onlostpointercapture=()=>keys[key]=false
+// One pointer owns the stick. Other fingers remain free to jump and hit.
+const stick=document.getElementById('stick')
+const verticalScreen=globalThis.matchMedia?.('(max-aspect-ratio: 4/5)')||{matches:false}
+const touchInput=globalThis.matchMedia?.('(any-pointer: coarse)')||{matches:false}
+let stickOwner=null,axis=0,midX=0,radius=1
+function centerStick(e){
+ if(e&&stickOwner!==e.pointerId)return
+ stickOwner=null;axis=0
+ stick.classList.remove('dragging','west','east')
+ stick.style.removeProperty('--offset')
+ stick.setAttribute('aria-valuenow','0')
 }
-for(const [btn,fn] of [[special,()=>phase==='serve'?serve(true):bump(true)],[leap,jump],[shield,blockJump]]){
+function glide(e){
+ if(stickOwner!==e.pointerId)return
+ const u=clamp((e.clientX-midX)/radius,-1,1)
+ const speed=clamp((Math.abs(u)-.10)/.78,0,1)
+ axis=Math.sign(u)*speed
+ stick.style.setProperty('--offset',u*radius+'px')
+ stick.classList.toggle('west',axis<0)
+ stick.classList.toggle('east',axis>0)
+ stick.setAttribute('aria-valuenow',String(Math.round(axis*100)))
+}
+stick.onpointerdown=e=>{
+ if(!playing||paused||e.button!==0||stickOwner!==null)return
+ e.preventDefault()
+ const area=stick.getBoundingClientRect()
+ midX=area.left+area.width/2
+ radius=Math.max(1,(area.width-stick.querySelector('.puck').offsetWidth)/2-3)
+ stickOwner=e.pointerId
+ stick.setPointerCapture(stickOwner)
+ stick.classList.add('dragging')
+ glide(e)
+}
+stick.onpointermove=glide
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=centerStick
+stick.oncontextmenu=e=>e.preventDefault()
+function clearControls(){
+ centerStick();cancelHold();keys={}
+}
+globalThis.addEventListener?.('resize',()=>{
+ centerStick()
+ paintedPause=false
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)freeze()})
+const pocketNames=['pocketLeft','pocketRight','pocketTeam','pocketMode','pocketInfo','pocketHint']
+const pocket=pocketNames.map(id=>document.getElementById(id))
+function phoneScore(caption){
+ const hint=paused?'Tap ▶ to resume':tut&&notice?notice:timer>0?msg:
+  phase==='serve'&&!server?(heldBy===null?'Hold Toss for height • Release to toss':'Release, jump, then tap Spike'):
+  phase==='serve'?'Glide into position':phase==='dig'?'Get under the ball and tap Bump':
+  phase==='toss'||phase==='spike'?'Jump and tap Spike near the ball':phase==='block'?'Tap Block at the net':''
+ const values=[score[0],score[1],teams[level],tut?'TRAINING':'FIRST TO 5',paused?'PAUSED':caption,hint]
+ for(let i=0;i<values.length;i++){
+  const text=String(values[i])
+  if(pocket[i].textContent!==text)pocket[i].textContent=text
+ }
+}
+for(const [btn,fn] of [[special,()=>phase==='serve'&&!server?serve(true):bump(true)],[leap,jump],[shield,blockJump]]){
  btn.onpointerdown=e=>{if(e.button===0){e.preventDefault();fn()}}
  btn.onclick=e=>{if(e.detail===0)fn()}
 }
@@ -723,11 +789,11 @@ onkeydown=e=>{
  case 'KeyF':startHold('keyboard');break
  case 'Space':case 'ArrowUp':case 'KeyW':e.preventDefault();jump();break
  case 'KeyQ':blockJump();break
- case 'KeyX':if(phase==='serve')serve(true);else bump(true);break
+ case 'KeyX':if(phase==='serve'&&!server)serve(true);else bump(true);break
  }
 }
 onkeyup=e=>{keys[keyName(e)]=false;if(e.code==="KeyF")releaseHold("keyboard")}
-onblur=()=>{cancelHold();keys={};if(playing&&!paused)freeze()}
+onblur=()=>{clearControls();if(playing&&!paused)freeze()}
 let prev=0,slowFrames=0,paintedPause=false
 function preferredWidth(){
  const visible=courtCanvas.clientWidth*(globalThis.devicePixelRatio||1)

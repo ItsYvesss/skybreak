@@ -27,7 +27,7 @@ function showSkills(upgraded=false){
  if(!inSkills){
   if(opening||tut||playing&&(paused||phase!=='serve'||heldBy!==null||players[0].jump))return
   between=playing;inSkills=true;previewBoom=false
-  playing=false;keys={};hud.hidden=true;menu.hidden=false
+  playing=false;clearControls();hud.hidden=true;menu.hidden=false
  }
  const max=rank===cap,finalStep=rank===cap-1
  menu.className='manager skills'
@@ -63,6 +63,7 @@ function leaveSkills(){
  if(!inSkills)return
  inSkills=false
  if(!between){home();return}
+ if(server)t=0
  menu.hidden=true;hud.hidden=false;playing=true;prev=0
 }
 function showBank(){
