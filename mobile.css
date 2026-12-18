@@ -145,3 +145,7 @@ kbd{font:inherit}
  #hud:not([hidden]) ~ #coach{bottom:29cqw}
  #menu:not(.manager,[hidden]){gap:1.9cqw}
 }
+#shield.basic svg:not(.basicIcon),#shield:not(.basic) .basicIcon{display:none}
+@media(min-aspect-ratio:801/1000){#special[hidden]+#shield{margin-left:auto}}
+@media(any-pointer:coarse){nav button:hover{background:#02192fbc}}
+

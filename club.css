@@ -6,7 +6,7 @@
 #club button:not(:disabled):hover{color:white;filter:brightness(1.22);scale:1.03}
 #club button:not(:disabled):active{scale:.96;filter:brightness(1.25)}
 #club .yellow{background:linear-gradient(110deg,#ffe27a,#ffce48);box-shadow:0 .16em .55em #1209144d,inset 0 .05em #fff7aa;color:#211925!important;border-color:#ffdf78}
-#club small{font:500 .8em/1.25 inherit;font-family:inherit;letter-spacing:.02em;font-size:.8em;display:block}
+#club small{font-weight:500;line-height:1.25;font-family:inherit;letter-spacing:.02em;font-size:.8em;display:block}
 #club .ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
 #club .art{background-image:url(cards.webp);background-size:406% auto;background-position:var(--pos) 20%;background-repeat:no-repeat}
 #club .art[style*="33.333"]{background-position:33.55% 20%}
@@ -110,8 +110,8 @@
 #club .round:last-child .pair div{border-color:#d5ae61}
 #club .pair .ic{width:1em;height:1em}
 #club .pair .won,#club .pair .us{color:#ffda62;font-weight:800}
-#club .round:not(:last-child) .pair:after{content:"";position:absolute;border:1px solid #ffffff65;border-left:none;width:2cqw;left:100%;top:50%;height:8.9cqh}
-#club .round:nth-child(2) .pair:after{height:17.9cqh}
+#club .round:not(:last-child) .pair:after{content:"";position:absolute;border:1px solid #ffffff65;border-left:none;width:2cqw;left:100%;top:50%;height:9.43cqh}
+#club .round:nth-child(2) .pair:after{height:18.86cqh}
 #club .round:not(:last-child) .pair:last-child:after,#club .round:first-child .pair:nth-child(3):after{transform:scaleY(-1);transform-origin:top}
 #club .round:not(:first-child) .pair:before{content:"";position:absolute;right:100%;top:50%;width:2cqw;height:1px;background:#ffffff65}
 #club .prize{width:30%;margin-left:2cqw;padding:1.6em 1.25em}
@@ -230,4 +230,9 @@
  #club .say>div:first-of-type{min-height:4.6em}
 }
 @media(prefers-reduced-motion:reduce){#club *{transition:none!important;animation:none!important}}
+
+#club .scene:before{content:"";position:absolute;inset:0;background:inherit;mask-image:radial-gradient(ellipse 14cqh 11cqh at 50% 10%,black 42%,transparent 98%);transform-origin:50% 18%;animation:ruffle 4s ease-in-out alternate infinite}
+@keyframes ruffle{0%{transform:rotate(-.2deg)}46%{transform:rotate(.28deg) scaleY(1.009)}68%{transform:rotate(-.33deg)}100%{transform:rotate(.34deg) scaleY(1.016)}}
+@media(max-aspect-ratio:4/5){#club .scene:before{mask-image:radial-gradient(ellipse 11cqh 9cqh at 50% 16%,black 42%,transparent 98%);transform-origin:50% 22%}}
+@media(prefers-reduced-motion:reduce){#club .scene:before,#club .glint:after,#club .glint:before{animation:none}}
 

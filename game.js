@@ -279,6 +279,11 @@ function serve(float=false,charge=.4){
  aim=tossArc(charge)
  fly('toss',aim.target,aim.time,aim.gravity*aim.time*aim.time/8)
 }
+function basicServe(){
+ if(!live()||server||tut||phase!=='serve'||heldBy!==null||players[0].jump)return
+ players[0].swing=.33;aiTarget=4.4;note('BASIC SERVE')
+ fly('receive',[aiTarget,1,1],1.84,3.8)
+}
 function jump(){
  if(!live())return
  const p=players[0]
@@ -529,7 +534,14 @@ function arena(){
   shade.addColorStop(0,'#08081ac9');shade.addColorStop(.64,'#0b142965');shade.addColorStop(1,'#0a1a3226')
   ctx.fillStyle=shade;ctx.fillRect(0,0,1620,412)
  }
- if(crowd)c.drawImage(crowd,-90-cam*22,0)
+ if(crowd){
+  c.drawImage(crowd,-90-cam*22,0)
+  const sx=1001-cam*22
+  rect(sx-68,247,136,42,'#11111a')
+  label('V E N',sx-40,263,11,'#ccd4ca');label(opponent.slice(0,3).split('').join(' '),sx+40,263,11,'#ccd4ca')
+  label(score[0],sx-40,285,23,'#fd766c');label(score[1],sx+40,285,23,'#fd766c')
+  label('–',sx,282,17,'#f7df91')
+ }
  else rect(-10,-10,1460,430,'#233954')
  // Courtside advertising, free zone and inset regulation lines
  rect(-10,411,1460,50,'#ddd8cb')
@@ -586,9 +598,9 @@ function player(p,i,preview=false){
  let jersey=i<3?kits[profile.kit][2]:team,trim=i<3?team:white
  if(preview){X=Y=0;k=1}
  const air=lift(p),rise=air*61*(p.vertical||1.30)
- let dig=(i===3&&phase==='receive'?clamp(1-(dur-t)*2,0,1):p.dig?Math.min(1,p.dig*7):0)
+ let dig=(!preview&&i===3&&phase==='receive'?clamp(1-(dur-t)*2,0,1):p.dig?Math.min(1,p.dig*7):0)
  let dive=!i&&slide>0?Math.min(1,slide*6):0
- let set=i===1&&phase==='pass'||i===4&&phase==='theirset'?clamp(1-(dur-t)*2.5,0,1):0
+ let set=!preview&&(i===1&&phase==='pass'||i===4&&phase==='theirset')?clamp(1-(dur-t)*2.5,0,1):0
  let block=!i&&p.blocking&&air>0&&!p.swing
  const run=(p.blend||0)*(1-air)*(1-dive)*(1-.52*dig)
  const angle=(p.stride||0)*2*Math.PI
@@ -696,6 +708,11 @@ if(!verticalScreen.matches)board()
   rect(557,733,270,48,'#041329d0');label(caption,692,765,22,white)
   if(receiving)rect(557,778,270*(1-t/serveDelay),3,gold)
  }
+ const basic=serving&&!server&&!tut
+ if(shield.classList?.contains('basic')!==basic&&shield.classList){
+  shield.classList.toggle('basic',basic)
+  shield.querySelector('span').innerHTML=basic?'BASIC<kbd> · B</kbd>':'BLOCK<kbd> · Q</kbd>'
+ }
  const hideSlide=!!(serving&&!server&&tut)
  if(special.hidden!==hideSlide)special.hidden=hideSlide
  const slideText=(serving&&!server?'FLOAT':'SLIDE')+(touchInput.matches||verticalScreen.matches?'':' · X')
@@ -765,7 +782,7 @@ function phoneScore(caption){
   if(pocket[i].textContent!==text)pocket[i].textContent=text
  }
 }
-for(const [btn,fn] of [[special,()=>phase==='serve'&&!server?serve(true):bump(true)],[leap,jump],[shield,blockJump]]){
+for(const [btn,fn] of [[special,()=>phase==='serve'&&!server?serve(true):bump(true)],[leap,jump],[shield,()=>phase==='serve'&&!server&&!tut?basicServe():blockJump]]){
  btn.onpointerdown=e=>{if(e.button===0){e.preventDefault();fn()}}
  btn.onclick=e=>{if(e.detail===0)fn()}
 }
@@ -794,6 +811,7 @@ onkeydown=e=>{
  switch(e.code){
  case 'KeyF':startHold('keyboard');break
  case 'Space':case 'ArrowUp':case 'KeyW':e.preventDefault();jump();break
+ case 'KeyB':basicServe();break
  case 'KeyQ':blockJump();break
  case 'KeyX':if(phase==='serve'&&!server)serve(true);else bump(true);break
  }

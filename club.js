@@ -6,6 +6,20 @@ const foes=['EMBER','FROST','ECLIPSE','ORBIT','TITANS','WAVES','STORM']
 const kits=[['Venom',0,'#122336','#54ffc0'],['Solar',60,'#a12e24','#ffd26a'],['Glacier',90,'#13387b','#93f4ff'],['Royal',120,'#452283','#fbb1ff']]
 const recruits=[['REN',12,'Redline','More chances to ace a serve',90],['SORA',4,'Sky set','Longer hang time on sets',120]]
 const talks=["First start, kid. Ember's gonna serve right at you. Nervous?","A little. But I want that first ball, Coach.","Frost watched the tape. They know you love the sharp angle.","Good. They'll leave the line wide open.","Last year, Eclipse sent us home. Remember what you told me?","I said I'd bring us back. Today we're taking the banner.","Quarterfinals. Their setter keeps looking over your shoulder.","He's checking the corner. I'll tell Rei to stay deep.","One win from the final. Why are you smiling?","Hear that, Coach? They're chanting our name.","All those mornings you beat me to the gym. This is why.","One more whistle, Coach. Let's bring that cup home."]
+const followUps=[
+ "Then call it loud. Let the whole gym hear you.",
+ "Mine! Yeah... I think I'm ready.",
+ "And if they close the line too?",
+ "I'll go high off their hands. We practiced that all week.",
+ "I still have the photo from that bus ride. Nobody said a word.",
+ "Better charge your camera. This ride's gonna be loud.",
+ "Good read. Now who takes the short ball?",
+ "I do. Kai gets the second touch.",
+ "They're loud. Can you still hear your setter?",
+ "Kai? I could hear that guy from the parking lot.",
+ "You know, I used to get here early just to see if you'd show up.",
+ "And I kept showing up because you were there."
+]
 const profile={coins:100,points:0,wins:0,cups:0,day:'',claimed:[],owned:[0],kit:0,roster:[],cup:null,cleared:[],preset:null,assist:false}
 try{Object.assign(profile,JSON.parse(localStorage.skyClub||'{}'))}catch{}
 let route='',matchType='story',opponent=teams[level],stage=0,selection=-1,callID=0,callTimer,utter,tabPage=0,sessionOnly=false
@@ -44,19 +58,19 @@ function show(page,html){
  club.innerHTML=html;club.scrollTop=0
 }
 function meter(){
- return '<div class="meters">'+btn(ico('bolt')+bank+' SP','openSkills()','meter sp')+btn(coin(profile.coins),'shop()','meter gold')+btn(ico('cup')+profile.cups,'cupPage()','meter cup')+'</div>'
+ return '<div class="meters">'+btn(ico('bolt')+bank+' SP','openSkills()','meter sp')+btn(coin(profile.coins),'shop()','meter gold',false,profile.coins+' coins')+btn(ico('cup')+profile.cups,'cupPage()','meter cup',false,profile.cups+' trophies')+'</div>'
 }
 function header(title,back='home()'){
  return '<header>'+btn(ico('back'),back,'bare',false,'Back')+'<strong>'+title+'</strong>'+meter()+btn(ico('home'),'home()','bare',false,'Home')+btn(ico('menu'),'settings()','bare',false,'Options')+'</header>'
 }
 function page(name,title,body,back){show('screen '+name,header(title,back)+'<div class="content">'+body+'</div>')}
 function openSkills(){stopTalk();club.hidden=true;showSkills()}
-function train(){stopTalk();club.hidden=true;menu.hidden=false;guide()}
+function train(){level=0;opponent=teams[0];stopTalk();club.hidden=true;menu.hidden=false;guide()}
 function replayIntro(){club.hidden=true;opening=true;started=false;music.currentTime=0;launch()}
 function side(label,icon,fn,dot=false){return btn(ico(icon)+'<span>'+label+'</span>',fn,'action '+icon+(dot?' ping':''))}
 function home(){
  level=unlocked;opponent=teams[level];selection=-1
- const promo=btn(art(1)+'<div><small>'+ico('cup')+' SKYBREAK CUP</small><strong>Tournament</strong><span>'+(profile.cup?rounds[profile.cup.round]+'  ›':'Unlock for '+coin(100))+'</span></div>','cupPage()','promo')
+ const promo=btn(art(1)+'<div><small>'+ico('cup')+' SKYBREAK CUP</small><strong>Tournament</strong><span>'+(profile.cup?(profile.cup.winner?'New bracket':rounds[profile.cup.round])+'  ›':'Unlock for '+coin(100))+'</span></div>','cupPage()','promo')
  show('lobby',`<div class="scene"></div><div class="glint"></div>
  <div class="identity">${btn(art(0,'avatar')+'<div>YVZ <small>'+ico('star')+' Venoms</small></div>','lineups(false)','profile')}</div>
  <div class="topbar">${meter()}${btn(ico('menu'),'settings()','bare',false,'Options')}</div>
@@ -69,7 +83,7 @@ function home(){
  ${sessionOnly?'<div class="warning">Session only • Saving unavailable</div>':''}`)
 }
 function modes(){
- const data=[['Story','book','Chapter 1 – '+(unlocked+1),'storyPage()',0],['Tournament','cup',profile.cup?rounds[profile.cup.round]:'Skybreak Cup','cupPage()',1],['Quick Match','ball','Choose a rival','quickPage()',2],['Training','bolt','Learn the controls','train()',3]]
+ const data=[['Story','book','Chapter 1 – '+(unlocked+1),'storyPage()',0],['Tournament','cup',profile.cup&&!profile.cup.winner?rounds[profile.cup.round]:'Skybreak Cup','cupPage()',1],['Quick Match','ball','Choose a rival','quickPage()',2],['Training','bolt','Learn the controls','train()',3]]
  page('modes','Match','<div class="posters">'+data.map(([name,ic,sub,fn,i])=>btn(art(i)+'<strong>'+ico(ic)+name+'</strong><span>'+sub+' '+ico('next')+'</span>',fn,'poster')).join('')+'</div>')
 }
 function storyPage(quick=false){
@@ -166,7 +180,7 @@ function lineups(before,tab=0,info=''){
  const tabs=['Lineup','Substitution','Synergy'].map((text,i)=>btn(text,'selection=-1;lineups(prep,'+i+')',tab===i?'chosen':'')).join('')
  const slot=(id,i,rival=false)=>{
   const name=rival?['Ace','Setter','Blocker'][i]:squad[id]
-  const img=id>=5&&!rival?art(id-4):'<canvas width="500" height="560" data-pose="'+(rival?[5,4,5][i]:[0,3,4][id])+'"></canvas>'
+  const img=rival?'<canvas width="300" height="400" data-rival="'+(i+3)+'"></canvas>':id>=5?art(id-4):'<canvas width="500" height="560" data-pose="'+[0,3,4][id]+'"></canvas>' 
   const sub=rival?['#8','#2','#9'][i]:i<3?roles[i]:'Bench'
   return btn(img+'<span>'+name+'</span><small>'+sub+'</small>',rival?'':'pickSlot('+id+')',(rival?'visitor ':'')+'slot '+(!rival&&id===selection?'selected':''),rival)
  }
@@ -177,6 +191,14 @@ function lineups(before,tab=0,info=''){
  const text=info||(tab===1&&!subs.length?'Sign a recruit to build your bench.':selection<0?'Tap two players to swap. You control the ace.':'Choose who swaps with '+squad[selection]+'.')
  const actions=btn(ico('swap')+'Rotate','rotateTeam()')+btn('Save preset','presetTeam(true)')+btn('Load preset','presetTeam(false)','',!profile.preset)
  page('prep',label,'<div class="teamWrap"><div class="tabs">'+tabs+'</div><h2>VENOMS '+(before?' <em>vs</em> '+opponent:'')+'</h2>'+(tab===2?'<div class="box bonuses">'+synergies+'</div>':field+'<p>'+text+'</p><div class="tools">'+actions+'</div>')+'<div class="ready">'+btn('Auto-run　'+(profile.assist?'On':'Off'),'profile.assist=!profile.assist;saveClub();lineups(prep,tabPage)')+btn(before?'Start Game　▶':tab===1&&!subs.length?'Recruit　›':'Match　›',before?'speakLine(0)':tab===1&&!subs.length?'recruit()':'modes()','yellow')+'</div></div>',before?'prior()':'home()')
+ club.querySelectorAll?.('[data-rival]').forEach(el=>{
+  const context=c
+  try{
+   c=el.getContext('2d')
+   c.translate(155,393);c.scale(2.78,2.78)
+   player([0,0,0],Number(el.dataset.rival),true)
+  }finally{c=context}
+ })
  club.querySelectorAll?.('[data-pose]').forEach(el=>portrait(el,+el.dataset.pose))
 }
 function bonus(i){return lineup[i]===i||i===0&&lineup[i]===5||i===1&&lineup[i]===6}
@@ -200,13 +222,13 @@ function switchVoice(){
 }
 let currentLine=0
 function speakLine(i){
- if(i>=2)return startClubMatch()
+ if(i>=4)return startClubMatch()
  currentLine=i
  const k=stage+(matchType==='cup'?3:0)
- const text=talks[k*2+i],speaker=i?'YVZ':'Coach Renji'
+ const turn=i%2,text=(i<2?talks:followUps)[k*2+turn],speaker=turn?'YVZ':'Coach Renji'
  const speech=globalThis.speechSynthesis
- show('dialogue',`<div class="duo turn${i}">${art(0)}${art(3)}</div><div class="dialogtop"><strong>${matchType==='cup'?rounds[stage]:chapters[stage]}　 /　 ${opponent}</strong>${btn(ico('sound')+(coachMuted?'Off':'On'),'switchVoice();speakLine(currentLine)')}${btn('Skip　»','startClubMatch()')}</div>
- <div class="say"><strong>${speaker}</strong><div aria-live="polite">${text}</div><div>${btn('↻ Replay','speakLine(currentLine)')}${btn(i?'Play　▶':'Next　›','speakLine(currentLine+1)','yellow')}</div></div>`)
+ show('dialogue',`<div class="duo turn${turn}">${art(0)}${art(3)}</div><div class="dialogtop"><strong>${matchType==='cup'?rounds[stage]:chapters[stage]}　 /　 ${opponent}</strong>${btn(ico('sound')+(coachMuted?'Off':'On'),'switchVoice();speakLine(currentLine)')}${btn('Skip　»','startClubMatch()')}</div>
+ <div class="say"><strong>${speaker}</strong><div aria-live="polite">${text}</div><div>${btn('↻ Replay','speakLine(currentLine)')}${btn(i===3?'Play　▶':'Next　›','speakLine(currentLine+1)','yellow')}</div></div>`)
  const token=callID
  const after=ms=>{clearTimeout(callTimer);callTimer=setTimeout(()=>{if(callID===token&&route==='dialogue')speakLine(i+1)},ms)}
  after(Math.max(3900,text.length*77))
@@ -215,8 +237,8 @@ function speakLine(i){
   const v=new SpeechSynthesisUtterance(text);utter=v
   const all=speech.getVoices().filter(v=>v.lang.startsWith('en'))
   const males=all.filter(v=>/Alex|David|Daniel|Fred|Mark|Aaron|Guy|Ryan|Male\b|James|Evan|Tom\b|Arthur/i.test(v.name)&&!/female/i.test(v.name))
-  v.voice=males[i]||males[0]||all[i]||all[0]||null
-  v.lang=v.voice?.lang||'en-US';v.pitch=i?1.14:.8;v.rate=i?1.07:.96
+  v.voice=males[turn]||males[0]||all[turn]||all[0]||null
+  v.lang=v.voice?.lang||'en-US';v.pitch=turn?1.14:.8;v.rate=turn?1.07:.96
   v.onstart=()=>{if(token===callID)after(11000)}
   v.onend=()=>{if(token===callID)after(650)}
   v.onerror=()=>{if(token===callID)after(4300)}
