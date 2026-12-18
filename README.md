@@ -2,6 +2,10 @@
 
 YVZ’s side-view 3v3 volleyball game. Serve the repository root as a static website. No build step or server credentials required.
 
+## Lobby music
+
+Golden Hour is an original 60-second instrumental loop. Use the music button beside the eye to mute or resume it. The browser remembers your preference. If autoplay is blocked, tap Play music. The track fades away for the intro, training, dialogue and gameplay, and pauses when the tab is hidden.
+
 ## Controls
 
 Use portrait or landscape. Drag the stick left or right and release to stop. Push it farther to run faster. You can jump or hit with another finger while moving.

@@ -274,3 +274,17 @@
  24.6%,26%,71.6%,73%{opacity:1}
 }
 @media(prefers-reduced-motion:reduce){.lockerRig{display:none}}
+/* The lobby music switch shares the photo button's baseline. */
+#club .lobbyMusic{position:absolute;left:calc(var(--edge) + env(safe-area-inset-left) + 3.7cqw);top:calc(15cqh + env(safe-area-inset-top));font-size:1.32cqw;gap:.55em;padding:.4em .75em;background:#080712a6;color:white}
+#club .lobbyMusic span{font-size:.89em;white-space:nowrap;font-weight:500}
+#club .lobbyMusic .ic:first-child{color:var(--yellow);stroke-width:2.1}
+#club .lobbyMusic[data-state="playing"] .ic:first-child{color:#66ffbf}
+#club .lobbyMusic:not([data-state="muted"]) .ic:nth-child(2),#club .lobbyMusic[data-state="muted"] .ic:first-child{display:none}
+@media(max-aspect-ratio:4/5){
+ #club .lobbyMusic{font-size:3.8cqw;top:calc(12cqh + env(safe-area-inset-top));left:calc(var(--edge) + env(safe-area-inset-left) + 10.6cqw);padding:.4em .55em;gap:.42em}
+ #club .lobbyMusic span{font-size:.78em}
+}
+@media(min-aspect-ratio:4/5) and (max-width:1024px){
+ #club .lobbyMusic,#club .photoBtn{font-size:clamp(12px,1.55cqw,16px)}
+ #club .lobbyMusic{left:calc(var(--edge) + env(safe-area-inset-left) + max(34px,4.3cqw))}
+}

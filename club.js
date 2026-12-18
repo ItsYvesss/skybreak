@@ -33,6 +33,8 @@ function stopTalk(){
  if(utter){utter.onend=utter.onerror=null;globalThis.speechSynthesis?.cancel();utter=null}
 }
 const icons={
+ tune:'M9 18V6l12-3v12M9 10l12-3M9 18a3.5 2.6 0 1 1-7 0 3.5 2.6 0 1 1 7 0M21 15a3.5 2.6 0 1 1-7 0 3.5 2.6 0 1 1 7 0',
+ quiet:'M3 9h4l6-5v16l-6-5H3zM17 10l5 5M22 10l-5 5',
  menu:'M3 5h18M3 12h18M3 19h18',back:'M15 3L6 12l9 9',next:'M9 3l9 9-9 9',home:'M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9',
  shirt:'M8 3l-6 4 3 5 2-1v10h10V11l2 1 3-5-6-4q-4 6-8 0Z',
  shop:'M1 3h3l3 12h12l3-9H5M10 20a1 1 0 1 0-2 0 1 1 0 1 0 2 0M19 20a1 1 0 1 0-2 0 1 1 0 1 0 2 0',
@@ -76,6 +78,7 @@ function home(){
  <div class="identity">${btn(art(0,'avatar')+'<div>YVZ <small>'+ico('star')+' Venoms</small></div>','inspectAthlete(0,true)','profile')}</div>
  <div class="topbar">${meter()}${btn(ico('menu'),'settings()','bare',false,'Options')}</div>
  ${btn(ico('eye'),"club.classList.toggle('photo')",'photoBtn',false,'Show or hide menu')}
+ ${btn(ico('tune')+ico('quiet')+'<span>Play music</span>','lobbyMusic.toggle()','lobbyMusic',false,'Play lobby music')}
  <div class="leftbar">${side('News','news','news()')}${side('Check-in','gift','daily()',profile.day!==today())}${side('Skills','bolt','openSkills()',bank>0&&rank<cap)}</div>
  <div class="rightbar">${side('Shop','shop','shop()')}${side('Missions','mission','missions()',missionsReady())}${side('Manage Players','team','manage()')}${side('Recruit','shirt','manage(true)')}</div>
  <div class="feature">${promo}</div>
