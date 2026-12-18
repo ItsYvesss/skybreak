@@ -4,7 +4,7 @@ const chapters=['First whistle','Read the block','Bring it home']
 const rounds=['Quarterfinal','Semifinal','Final']
 const foes=['EMBER','FROST','ECLIPSE','ORBIT','TITANS','WAVES','STORM']
 const kits=[['Venom',0,'#122336','#54ffc0'],['Solar',60,'#a12e24','#ffd26a'],['Glacier',90,'#13387b','#93f4ff'],['Royal',120,'#452283','#fbb1ff']]
-const recruits=[['REN',12,'Redline','More chances to ace a serve',90],['SORA',4,'Sky set','Longer hang time on sets',120]]
+const recruits=[['REN',12,'Redline','More chances to ace a serve',90],['SORA',4,'Sky set','Longer hang time on sets',120],['JAX',15,'Iron wall','More slide reach',130],['LUKA',6,'Tempo','Longer sets',145],['NIKO',3,'Nightfall','Power serves',170]]
 const talks=["First start, kid. Ember's gonna serve right at you. Nervous?","A little. But I want that first ball, Coach.","Frost watched the tape. They know you love the sharp angle.","Good. They'll leave the line wide open.","Last year, Eclipse sent us home. Remember what you told me?","I said I'd bring us back. Today we're taking the banner.","Quarterfinals. Their setter keeps looking over your shoulder.","He's checking the corner. I'll tell Rei to stay deep.","One win from the final. Why are you smiling?","Hear that, Coach? They're chanting our name.","All those mornings you beat me to the gym. This is why.","One more whistle, Coach. Let's bring that cup home."]
 const followUps=[
  "Then call it loud. Let the whole gym hear you.",
@@ -24,6 +24,7 @@ const profile={coins:100,points:0,wins:0,cups:0,day:'',claimed:[],owned:[0],kit:
 try{Object.assign(profile,JSON.parse(localStorage.skyClub||'{}'))}catch{}
 let route='',matchType='story',opponent=teams[level],stage=0,selection=-1,callID=0,callTimer,utter,tabPage=0,sessionOnly=false
 function saveClub(){
+ if(profile.squads)profile.squads[profile.activeSlot]=lineup.slice()
  try{localStorage.skyClub=JSON.stringify(profile);localStorage.skyTeam=JSON.stringify(lineup);localStorage.skycup=unlocked}catch{sessionOnly=true}
 }
 function today(){return new Date().toDateString()}
@@ -72,11 +73,11 @@ function home(){
  level=unlocked;opponent=teams[level];selection=-1
  const promo=btn(art(1)+'<div><small>'+ico('cup')+' SKYBREAK CUP</small><strong>Tournament</strong><span>'+(profile.cup?(profile.cup.winner?'New bracket':rounds[profile.cup.round])+'  ›':'Unlock for '+coin(100))+'</span></div>','cupPage()','promo')
  show('lobby',`<div class="scene"></div><div class="glint"></div>
- <div class="identity">${btn(art(0,'avatar')+'<div>YVZ <small>'+ico('star')+' Venoms</small></div>','lineups(false)','profile')}</div>
+ <div class="identity">${btn(art(0,'avatar')+'<div>YVZ <small>'+ico('star')+' Venoms</small></div>','inspectAthlete(0,true)','profile')}</div>
  <div class="topbar">${meter()}${btn(ico('menu'),'settings()','bare',false,'Options')}</div>
  ${btn(ico('eye'),"club.classList.toggle('photo')",'photoBtn',false,'Show or hide menu')}
  <div class="leftbar">${side('News','news','news()')}${side('Check-in','gift','daily()',profile.day!==today())}${side('Skills','bolt','openSkills()',bank>0&&rank<cap)}</div>
- <div class="rightbar">${side('Shop','shop','shop()')}${side('Missions','mission','missions()',missionsReady())}${side('Manage Players','team','lineups(false)')}${side('Recruit','shirt','recruit()')}</div>
+ <div class="rightbar">${side('Shop','shop','shop()')}${side('Missions','mission','missions()',missionsReady())}${side('Manage Players','team','manage()')}${side('Recruit','shirt','manage(true)')}</div>
  <div class="feature">${promo}</div>
  <div class="playbox">${btn('<div><small>Story  1 – '+(level+1)+'</small><strong>'+chapters[level]+'</strong></div>'+ico('next'),'storyPage()','chapter')}${btn(ico('ball')+'Match','modes()','yellow launchMatch')}</div>
  <div class="tinyLogo">${btn('<img src="logo.webp" alt="Play SKYBREAK intro">','replayIntro()')}</div>
@@ -122,9 +123,8 @@ function shop(id){
 }
 function recruit(i){
  if(recruits[i]&&buy(i,profile.roster,recruits[i][4]))saveClub()
- page('recruits','Recruit','<div class="box">'+recruits.map(([name,num,skill,info,cost],j)=>'<div class="row">'+art(j+1,'avatar')+'<div>'+name+'　#'+num+'<small>'+skill+' • '+info+'</small></div>'+btn(profile.roster.includes(j)?'Manage':'Sign '+coin(cost),profile.roster.includes(j)?'lineups(false)':'recruit('+j+')','yellow',!profile.roster.includes(j)&&profile.coins<cost)+'</div>').join('')+'</div>')
+ manage(true)
 }
-
 
 // A pass is permanent. Each round resolves the other matches once.
 function newBracket(){return {round:0,draw:[['VENOMS','ORBIT','WAVES','TITANS','FROST','STORM','EMBER','ECLIPSE']],winner:''}}
@@ -180,7 +180,7 @@ function lineups(before,tab=0,info=''){
  const tabs=['Lineup','Substitution','Synergy'].map((text,i)=>btn(text,'selection=-1;lineups(prep,'+i+')',tab===i?'chosen':'')).join('')
  const slot=(id,i,rival=false)=>{
   const name=rival?['Ace','Setter','Blocker'][i]:squad[id]
-  const img=rival?'<canvas width="300" height="400" data-rival="'+(i+3)+'"></canvas>':id>=5?art(id-4):'<canvas width="500" height="560" data-pose="'+[0,3,4][id]+'"></canvas>' 
+  const img=rival?'<canvas width="300" height="400" data-rival="'+(i+3)+'"></canvas>':playerArt(id)
   const sub=rival?['#8','#2','#9'][i]:i<3?roles[i]:'Bench'
   return btn(img+'<span>'+name+'</span><small>'+sub+'</small>',rival?'':'pickSlot('+id+')',(rival?'visitor ':'')+'slot '+(!rival&&id===selection?'selected':''),rival)
  }
@@ -199,9 +199,9 @@ function lineups(before,tab=0,info=''){
    player([0,0,0],Number(el.dataset.rival),true)
   }finally{c=context}
  })
- club.querySelectorAll?.('[data-pose]').forEach(el=>portrait(el,+el.dataset.pose))
+ 
 }
-function bonus(i){return lineup[i]===i||i===0&&lineup[i]===5||i===1&&lineup[i]===6}
+function bonus(i){return athletes[lineup[i]][0]===specialties[i]}
 function resetTeam(info=''){selection=-1;saveClub();lineups(prep,tabPage,info)}
 function rotateTeam(){lineup.push(lineup.shift());resetTeam()}
 function presetTeam(store){
@@ -252,6 +252,7 @@ function startClubMatch(){
 function finish(){
  const win=score[0]===5,cup=matchType==='cup',story=matchType==='story'
  if(!playing)return
+ creditRoster(win)
  if(win){
   profile.wins++;profile.coins+=50
   if(story){
@@ -265,11 +266,11 @@ function finish(){
  const action=cup?'cupPage()':story?'storyPage()':'quickPage()'
  const title=champion?'Cup champions':win&&story&&level===2?'National champions':win?'Victory':'Defeat'
  const earned=score[0]*10+(win?50:0)+(champion?150:0)
- page('result','Full time','<div class="box">'+ico(win?'cup':'ball')+'<h2>'+title+'</h2><p>VENOMS　 '+score[0]+' – '+score[1]+'　 '+opponent+'</p><p>+'+score[0]+' SP　　 + '+coin(earned)+'</p>'+btn(cup?'See bracket':story?'Story':'Quick Match',action,'yellow')+btn('Home','home()')+'</div>')
+ page('result','Full time','<div class="box">'+ico(win?'cup':'ball')+'<h2>'+title+'</h2><p>VENOMS　 '+score[0]+' – '+score[1]+'　 '+opponent+'</p><p>+'+score[0]+' SP　　 + '+coin(earned)+'</p>'+(win?'<p>+1 Grit fragment per starter</p>':'')+btn(cup?'See bracket':story?'Story':'Quick Match',action,'yellow')+btn('Home','home()')+'</div>')
 }
 function clubKeys(e){
  if(club.hidden||e.repeat)return
- if(e.code==='Escape'){if(route==='dialogue')lineups(true);else home()}
+ if(e.code==='Escape'){if(route==='dialogue')lineups(true);else if(route==='screen growth')goRoster();else home()}
  if(route==='dialogue'&&(e.code==='Space'||e.code==='Enter')&&e.target?.tagName!=='BUTTON'){e.preventDefault();speakLine(currentLine+1)}
 }
 

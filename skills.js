@@ -37,8 +37,8 @@ function showSkills(upgraded=false){
  <div class="balance"><strong>✦　${bank} SP</strong>　 Earn 1 SP each time Venoms scores.</div>
  <div class="stat"><span>VERTICAL JUMP</span><strong>LV. ${rank} <em>/ ${cap}</em></strong></div>
  <div class="steps">${tiers.slice(1).map((_,n)=>'<div class="'+(n<rank?'lit':'')+'"></div>').join('')}</div>
- <div class="measure">${tiers[rank].toFixed(2)} m ${max?'<b>MAX</b>':'<span>→</span> <b>'+tiers[rank+1].toFixed(2)+' m</b>'}</div>
- <div class="unlock ${max?'lit':''}"><strong>ϟ　BOOM JUMP</strong><span>${max?'UNLOCKED':'LEVEL 5'}</span><div>${max?'Jump normally to launch. Click near the peak to unleash a Boom Spike.':'Unlock a 2 m jump and a faster, explosive spike at the top of your jump.'}</div></div>
+ <div class="measure">${athleticJump(rank).toFixed(2)} m ${max?'<b>MAX</b>':'<span>→</span> <b>'+athleticJump(rank+1).toFixed(2)+' m</b>'}</div>
+ <div class="unlock ${max?'lit':''}"><strong>ϟ　BOOM JUMP</strong><span>${max?'UNLOCKED':'LEVEL 5'}</span><div>${max?'Jump normally to launch. Click near the peak to unleash a Boom Spike.':'Unlock a 2 m base jump and a faster, explosive spike at the top of your jump.'}</div></div>
  <div class="spend"><button class="go" onclick="raiseJump()" ${!bank||max?'disabled':''}>${max?'✓　MAX LEVEL':finalStep?'UNLOCK BOOM　·　1 SP':'＋　JUMP　·　1 SP'}</button>
  <button onclick="${between?'leaveSkills()':'modes()'}">${between?'RESUME':'PLAY MATCH'}　▶</button></div>
  <div class="saveState" role="status">${temporary?'Storage unavailable. Progress lasts this session.':upgraded?max?'BOOM JUMP UNLOCKED':'Jump upgraded to level '+rank:!bank&&!max?'Score in a match to level up.':'Upgrades apply to your ace.'}</div>
@@ -80,14 +80,14 @@ function jumpDemo(seconds,tier){
  const boom=tier===cap,t=seconds-.27
  const q=Math.max(0,Math.min(.84,t)),air=Math.sin(Math.PI*q/.84)
  const floorY=527,k=1.64,x=253,dt=t-.42
- const peak=floorY-k*(131+61*tiers[tier]),a=x+55
+ const peak=floorY-k*(131+61*athleticJump(tier)),a=x+55
  const p=[0,0,0]
  p.jump=q<.84?q:0;p.swing=t>.34&&t<.67?.67-t:0
- p.follow=dt>=0&&dt<.34?.34-dt:0;p.boom=boom;p.vertical=tiers[tier]
+ p.follow=dt>=0&&dt<.34?.34-dt:0;p.boom=boom;p.vertical=athleticJump(tier)
  c.clearRect(0,0,640,600)
  const tint=boom?gold:mint
  c.save()
- const lineY=floorY-air*k*61*tiers[tier]
+ const lineY=floorY-air*k*61*athleticJump(tier)
  for(let i=0;i<14;i++){
   const yy=floorY-i*15.25*k
   line([39,yy],[i%4===0?74:53,yy],2,'#b7e3ef80')
@@ -95,7 +95,7 @@ function jumpDemo(seconds,tier){
  line([37,floorY],[600,floorY],2,'#aaccef6e')
  line([38,lineY],[175,lineY],2,tint)
  dot(37,lineY,4,tint)
- label((tiers[tier]*air).toFixed(2)+' m',104,lineY-12,20,tint)
+ label((athleticJump(tier)*air).toFixed(2)+' m',104,lineY-12,20,tint)
  c.save();c.translate(x,floorY);c.scale(k,k)
  if(q>0&&q<.84)launchFx(0,0,q,boom)
  player(p,0,true)

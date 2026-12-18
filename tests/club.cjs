@@ -1,6 +1,6 @@
 // Run classic scripts together, as they share global lexical bindings on the page.
 const fs=require('node:fs')
-const scripts=['film.js','skills.js','game.js','club.js'].map(f=>fs.readFileSync(f,'utf8'))
+const scripts=['film.js','skills.js','game.js','club.js','players.js'].map(f=>fs.readFileSync(f,'utf8'))
 const stubCode=String.raw`
 const stub=new Proxy(function(){return stub},{get:(o,k)=>k==="currentTime"?0:k==="clientWidth"?1440:stub,construct:()=>stub})
 const document={createElement:stub,getElementById:id=>id==="stick"?{classList:stub,style:stub,setAttribute:stub}:stub,addEventListener(){},querySelector:()=>stub},l={},r={},hud={},menu={querySelector:()=>null},act={},pause={},AudioContext=stub,requestAnimationFrame=stub,assist={},gate={},skip={},alt={style:{}},Image=stub,Audio=stub,localStorage={}

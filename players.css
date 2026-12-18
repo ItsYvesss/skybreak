@@ -1,0 +1,159 @@
+/* Venoms roster */
+#club.roster:before,#club.growth:before{
+ background:linear-gradient(#100d1261,#110e143a 45%,#0b071599),url(room.webp) center/cover;
+ filter:blur(1.4cqw) brightness(.81);scale:1.08
+}
+#club.roster header,#club.growth header{height:14%;background:linear-gradient(#090710d9,transparent)}
+#club.roster .content{inset-block-start:15%;justify-content:space-between;padding:0 4cqw 3.8cqh;gap:4.4cqw}
+#club .starting{width:40%;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:center;position:relative}
+#club .collection{flex:1;height:100%;display:flex;flex-direction:column;background:linear-gradient(#19162671,#13122188);border:1px solid #ffffff45;box-shadow:0 .3em 2em #0003;border-radius:.5em;overflow:hidden}
+#club .presetName,#club .filters,#club .presetTools,#club .trio,#club .profileDots{display:flex;align-items:center;justify-content:center}
+#club .presetName{font-size:1.22em;font-weight:500;gap:1.8em;text-shadow:0 .1em .25em #000b;margin-bottom:.64em}
+#club .presetName button,#club .filters button{background:transparent;border:none;padding:.55em}
+#club .presetName svg{width:1.18em;height:1.18em;stroke-width:3.4}
+#club .presetTools{gap:.8em;position:absolute;bottom:0;width:100%}
+#club .presetTools button{font-size:1.08em}
+#club .presetTools button:has(svg:only-child){border-radius:50%;padding:.85em;background:#17162185}
+#club .trio{gap:.8em}
+#club .profileDots{gap:.55em;margin:1em 0 .25em}
+#club .profileDots span{background:#ffffff60;width:.35em;height:.35em;border-radius:50%}
+#club .profileDots span.on{background:white;box-shadow:0 0 .45em #ffffffe6}
+#club .starting p{font-size:.91em;text-shadow:0 .12em .3em #000;padding:0 .65em}
+#club .filters{background:#fff2;gap:.3em;padding:.5em .7em}
+#club .filters select{border:none;border-radius:.22em;background:#110f1894;color:white;font:inherit;font-weight:400;padding:.5em .85em;width:30%;margin-right:auto;cursor:pointer}
+#club .filters select option{background:#1d1823}
+#club .filters button{font-size:1em;font-weight:500;padding:.46em;width:12%;background:#ffffff0f;border-radius:.25em}
+#club .activeP{color:#ffdc75!important;border-color:#ffdc7599!important;background:#ffd37226!important}
+#club .starToggle.activeP .ic{fill:currentColor}
+#club .rosterGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7em;padding:.8em;overflow:auto;scrollbar-width:thin;align-content:start;flex:1;min-height:0}
+#club .rosterGrid,#club .rosterGrid *{touch-action:pan-y}
+#club .rosterCount{text-align:center;font-size:.88em;font-weight:400;color:#fff;padding:.6em;background:#06071259}
+#club .noPlayers{grid-column:1/-1;text-align:center;font-size:1.2em;padding-top:3em}
+#club .athlete{position:relative;isolation:isolate;overflow:hidden;display:block;padding:0;width:100%;height:auto;aspect-ratio:.85;border:1px solid #fcf7ff24;border-radius:.33em;background:linear-gradient(125deg,#6b728051,#1d1826cd),#2017287a;font-size:1.33cqw;box-shadow:0 .12em .42em #0003}
+#club .athlete.starter{flex:1;aspect-ratio:.83}
+#club .athlete.goldEdge{border:2px solid #ffda75;box-shadow:0 0 .75em #ffb81c55,inset 0 0 .6em #ffbb184d}
+#club .athlete.unsigned{background:linear-gradient(135deg,#392e37a8,#1e1921)}
+#club .athlete .cutout{position:absolute;top:3%;left:2%;width:80%;height:auto;filter:drop-shadow(2px 4px 5px #100b2373);z-index:-1;pointer-events:none}
+#club .unsigned .cutout{opacity:.85}
+#club .athlete>.ic{position:absolute;top:.42em;left:.4em;width:.98em;height:.98em;fill:var(--yellow);color:var(--yellow)}
+#club .cardName{background:linear-gradient(transparent,#0a0813e8);position:absolute;inset:auto 0 0;text-align:left;padding:1.2em .55em .4em;line-height:1.2;font-size:1.08em;font-weight:500;text-shadow:0 .1em .25em #000}
+#club .cardName small{display:flex;align-items:center;gap:.38em;font-weight:700;letter-spacing:.05em;font-size:.62em;color:#feda88;margin-bottom:.22em}
+#club .cardName small>.ic{width:.95em;height:.95em}
+#club .crest{font-size:1.04em;line-height:1;display:inline-grid;place-items:center;position:relative;border:2px solid;border-radius:50%;width:1.9em;height:1.9em;color:#a6e1ff;text-shadow:0 .04em .2em #0004;font-weight:700;flex:none}
+#club .crest.gradeS{color:#ffdb63}
+#club .crest.gradeA{color:#c5ff87}
+#club .athlete .crest{position:absolute;right:.34em;top:.36em;background:#10101da6;box-shadow:inset 0 0 .55em #ffffff23}
+#club .athlete .position{position:absolute;top:3.35em;right:.55em;font-size:.77em;font-weight:500;min-width:2.35em;text-align:center;text-shadow:0 2px 3px black}
+#club .formation .slot .cutout{position:absolute;top:2%;left:7%;width:86%;height:auto;z-index:-1}
+#club .formation:has(.slot:nth-child(4)) .slot{width:7.6cqw}
+#club .formation:has(.slot:nth-child(4)){gap:2.5cqw}
+/* Player profile */
+#club.growth header{position:relative;z-index:2;width:52%;padding-inline:calc(2.9cqw + env(safe-area-inset-left)) 1.8cqw;gap:.65cqw}
+#club.growth .meters{margin-inline:auto}
+#club.growth .meter{min-width:5.8em}
+#club .portraitStage{position:absolute;inset:14% 48% 0 env(safe-area-inset-left);background:radial-gradient(ellipse at 50% 62%,#fff1b84d,transparent 68%)}
+#club .portraitStage>.cutout{position:absolute;left:50%;translate:-50% 0;top:4%;height:109%;width:auto;max-width:93%;object-fit:contain;object-position:top;pointer-events:none;filter:drop-shadow(0 0 1.2cqw #1a092964)}
+#club .portraitStage:after{content:"";position:absolute;inset:auto 0 0;height:25%;background:linear-gradient(transparent,#07051287);pointer-events:none}
+#club .moveCard{position:absolute;top:32%;height:22%;background:#100d1575;border-color:#ffffff15;font-size:1.7cqw;padding:0 .4em}
+#club .prevCard{left:0;border-radius:0 .9em .9em 0}
+#club .nextCard{right:0;border-radius:.9em 0 0 .9em}
+#club .specialty{position:absolute;left:8%;bottom:calc(8% + env(safe-area-inset-bottom));font-size:1.44cqw;background:linear-gradient(90deg,#201536e3,#22153793 80%,transparent);border:0;padding:.45em .92em .45em .6em;text-align:left;z-index:1}
+#club .specialty svg{background:#231334;border:.08em solid #dab0ff;border-radius:30%;color:#e8c9ff;font-size:1.64em;padding:.19em;box-shadow:0 0 .6em #a95afc9c}
+#club .specialty small{color:#e4c6ff;font-size:.72em;margin-bottom:.24em}
+#club .playerPanel{font-size:min(1.34cqw,2.85cqh);position:absolute;inset:0 0 0 52%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;background:linear-gradient(180deg,#0a080dc2,#15131b73 38%,#090711b8 62%,#06050cf2);border-left:1px solid #fff2;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin}
+#club .playerPanel,#club .playerPanel *{touch-action:pan-y}
+#club .playerTop{display:flex;align-items:center;gap:.72em;padding:1.05em 1.55em;min-height:16%;background:#0b081326}
+#club .playerTop .crest{font-size:1.65em;border-width:.12em;border-bottom-color:transparent;transform:rotate(-2deg)}
+#club .playerTop>div{margin-right:auto}
+#club .playerTop strong{font-size:1.9em;font-weight:500;letter-spacing:.02em}
+#club .playerTop small{margin-top:.25em}
+#club .playerTop button{min-width:4.8em;min-height:4.5em;flex-direction:column;gap:.18em;font-size:.84em;padding:.45em .6em;background:#0c0b1580;border-color:#ffdfae70}
+#club .playerTop button.yellow{background:#ffda62;min-width:6.4em}
+#club .playerTop button svg{font-size:1.24em}
+#club .playerTabs{display:flex;background:#0a070e59}
+#club .playerTabs button{flex:1;font-size:.9em;font-weight:400;border:none;background:none;border-radius:0;padding:.95em .2em}
+#club .playerTabs button.activeP{box-shadow:0 0 1em #ffd05925,inset 0 -.15em #ffcc55;background:linear-gradient(transparent,#ffce502e)!important}
+#club .growthRows{display:grid;gap:.58em;padding:1.15em 1.65em;flex:1;align-content:space-around}
+#club .statrow{display:grid;align-items:center;grid-template-columns:1.8em 4.8em minmax(4em,1fr) 5.3em 3em 3em;gap:.47em;font-weight:400}
+#club .statrow>.ic{width:1.5em;height:1.5em;fill:#fffa}
+#club .statrow .value{text-align:center;font-size:.87em}
+#club .track small{font-size:.71em;margin-bottom:.18em;color:#f1eff4}
+#club .track>div{background:#100f12;border:2px solid #0a0710;border-radius:.21em;height:.69em;overflow:hidden}
+#club .track>div>div{height:100%;background:linear-gradient(90deg,#ffb81f,#ffda52)}
+#club .adjust{height:2.3em;background:#100c1499;border-color:#d8ae87a1;border-radius:.3em;font-size:.98em;padding:0}
+#club .adjust svg{stroke-width:3.1}
+#club .adjust:hover{background:#785627}
+#club .boosted .value{color:var(--yellow);font-weight:bold}
+#club .boosted .track>div>div{animation:statPing .4s}
+@keyframes statPing{from{filter:brightness(2)}}
+#club .growthInfo{font-size:.9em;padding:.78em 1em;text-align:center;background:#0d0a138c;color:#ffdf94;font-weight:500}
+#club .breakBox,#club .breakNote{display:flex;justify-content:space-between;gap:1em;align-items:center;padding:1.1em 1.65em}
+#club .breakBox>div{flex:1;font-weight:500}
+#club .breakBox svg{color:#6ff5fa;fill:#40dbdc88}
+#club .breakBox button{font-size:.95em;padding:.72em .96em;color:#fff5cd;border-color:#f9c57994}
+#club .breakTicks{margin-top:.85em;display:flex;gap:.4em}
+#club .breakTicks span{height:.48em;flex:1;background:#ffffff28}
+#club .breakTicks span.on{background:#5cefe2}
+#club .breakNote{padding-top:0;color:var(--yellow);font-weight:500}
+#club .breakNote small{color:#e4ded9}
+#club .infoPane{padding:1.1em 1.65em}
+#club .infoPane h2{font-size:1.45em;color:var(--yellow)}
+#club .infoPane .row{padding:.7em .2em;font-weight:400}
+#club .infoPane .row strong{color:#ffe9b9;font-weight:500}
+#club .assign{display:grid;gap:.68em;margin-top:1.5em}
+#club .assign button{font-size:1em}
+@media(min-aspect-ratio:2/1){
+ #club .rosterGrid{gap:.5em}
+ #club .athlete:not(.starter){aspect-ratio:1}
+ #club .playerTop{padding:.65em 1.5em}
+ #club .growthRows{padding:.85em 1.65em}
+ #club .starting .athlete{aspect-ratio:1}
+ #club .presetTools button{font-size:.94em}
+ #club .starting p{margin:.25em 0}
+}
+@media(max-aspect-ratio:4/5){
+ #club.roster header,#club.growth header{height:calc(9cqh + env(safe-area-inset-top))}
+ #club.roster .content{inset:calc(9cqh + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);padding:0 4cqw 2cqh;gap:2cqh;justify-content:flex-start}
+ #club .starting{width:100%;height:auto;align-items:center;flex:none}
+ #club .presetName{font-size:1.02em;margin:0}
+ #club .trio{width:87%;gap:.65em;max-width:49cqh}
+ #club .athlete,#club .athlete.starter{font-size:3.1cqw;aspect-ratio:.99}
+ #club .starting p{font-size:.85em;margin:.5em 0}
+ #club .profileDots{display:none}
+ #club .presetTools{position:static}
+ #club .presetTools button{font-size:.92em;padding:.73em 1em}
+ #club .presetTools button:has(svg:only-child){padding:.7em}
+ #club .collection{width:100%;height:auto;min-height:57cqw;flex:1}
+ #club .filters{padding:.42em}
+ #club .filters select{padding:.45em .6em;font-size:.94em}
+ #club .rosterGrid{padding:.55em;gap:.55em;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #club .rosterCount{font-size:.76em}
+ #club .formation:has(.slot:nth-child(4))>div{flex-wrap:wrap}
+ #club .formation:has(.slot:nth-child(4)) .slot{width:22cqw}
+ #club.growth header{width:100%;gap:2cqw}
+ #club.growth .meters{margin-left:auto;margin-right:0}
+ #club.growth header .meters .meter{display:inline-flex;min-width:0}
+ #club .portraitStage{inset:calc(9cqh + env(safe-area-inset-top)) 0 58%}
+ #club .portraitStage>.cutout{height:143%;top:0}
+ #club .moveCard{font-size:4.7cqw}
+ #club .specialty{font-size:3.5cqw;left:3%;bottom:8%}
+ #club .playerPanel{inset:42% 0 0;font-size:3.56cqw;background:linear-gradient(#18121bf5,#100b14df 38%,#090611fc);padding-top:0;border-top:1px solid #ffffff3d}
+ #club .playerTop{padding:.7em 1em;min-height:0;flex:none}
+ #club .playerTop strong{font-size:1.58em}
+ #club .playerTop .crest{font-size:1.45em}
+ #club .playerTop button{min-height:3.68em}
+ #club .playerTabs button{font-size:.86em;padding:1.15em 0}
+ #club .growthRows{padding:.7em .85em;gap:.52em}
+ #club .statrow{grid-template-columns:1.5em 4.15em minmax(2em,1fr) 4.65em 3em 3em;gap:.28em}
+ #club .adjust{height:2.75em}
+ #club .breakBox,#club .breakNote{padding:1em .92em}
+ #club .breakBox button{padding:.7em}
+ #club .breakNote{padding-top:0;font-size:.95em}
+ #club .growthInfo{padding:.6em}
+}
+@media(max-aspect-ratio:4/5) and (min-aspect-ratio:3/5){
+ #club .portraitStage{bottom:65%}
+ #club .playerPanel{top:35%;font-size:3.36cqw}
+ #club .adjust{height:2.43em}
+}
+

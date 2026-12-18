@@ -66,9 +66,9 @@ function skipIntro(reveal=false){
   {clipPath:'polygon(-21% 0,124% 0,103% 100%,-21% 100%)',transform:'scale(1)'}
  ],{duration:530,easing:'cubic-bezier(.22,.66,.24,1)'})
 }
-const squad=['YVZ','KAI','REI','','','REN','SORA'],nums=[10,7,11,0,0,12,4],roles=['ACE','SETTER','DEFENDER']
+const squad=['YVZ','KAI','REI','','','REN','SORA','JAX','LUKA','NIKO'],nums=[10,7,11,0,0,12,4,15,6,3],roles=['ACE','SETTER','DEFENDER']
 let lineup=[0,1,2],tut=false,serveHit=false,slide=0
-try{let a=JSON.parse(localStorage.skyTeam);if(Array.isArray(a)&&a.length===3&&new Set(a).size===3&&a.every(i=>[0,1,2,5,6].includes(i)))lineup=a}catch{}
+try{let a=JSON.parse(localStorage.skyTeam);if(Array.isArray(a)&&a.length===3&&new Set(a).size===3&&a.every(i=>[0,1,2,5,6,7,8,9].includes(i)))lineup=a}catch{}
 // YVZ tutorial • ElevenLabs Liam (TX3LPaxmHKxFdv7VOQHJ)
 // yvz-coach.mp3 • take tGAg4xeKNpTvDzGoytfn. Each range ends in a pause.
 const lines={
@@ -290,7 +290,7 @@ function jump(){
  if(p.jump||slide>0||heldBy!==null)return
  p.blocking=false;p.jump=.001;p.dig=0;p.swing=0
  p.launch=phase==='toss'
- p.vertical=tiers[rank];p.boom=rank===cap
+ p.vertical=athleticJump(rank);p.boom=rank===cap
  if(p.boom)sound(105,.23)
  sound(320,.09)
 }
@@ -304,7 +304,7 @@ function bump(dive=false){
  if(!live())return
  const p=players[0]
  if(p.jump||slide>0)return
- p.swing=0;p.dig=dive?.58:.48
+ p.swing=0;p.dig=(dive?.58:.48)+teamRating(1)*.003
  if(dive){
   slide=.47
   slideDir=Math.sign(direction())||Math.sign(ball[0]-p[0])||1
@@ -364,7 +364,7 @@ function send(type,strength){
   fly('net',[Math.min(-.12,ball[0]),.14,1],.48,.08)
   note('INTO THE NET');return
  }
- aiTarget=deep;fly('receive',[deep,1,1],speed-(strength===3?.25:0)-(boom?.10:0),arc)
+ aiTarget=deep;fly('receive',[deep,1,1],(speed-(strength===3?.25:0)-(boom?.10:0))/(1+teamRating(0)*.006),arc)
  power=strength;fireball=boom
 }
 function touchBall(){
@@ -381,10 +381,10 @@ function touchBall(){
   }
  }
  if(!incoming()&&phase!=='spike')return
- if(incoming()&&p.blocking&&p[0]>-1.38&&air>.42&&!p.swing&&dx>-.06&&dx<1.04&&y>2.65&&y<2.39+air*((p.vertical||1.3)+.04)){
+ if(incoming()&&p.blocking&&p[0]>-1.38&&air>.42&&!p.swing&&dx>-.06&&dx<1.04+teamRating(1)*.004&&y>2.65&&y<2.39+air*((p.vertical||1.3)+.04)){
   send('BLOCK',air>.8?3:2);return
  }
- if(!p.dig||air>0||y>(slide?1.12:1.54)||y<(slide?.16:.43)||dx<-.23||dx>(slide?1.62:1.16))return
+ if(!p.dig||air>0||y>(slide?1.12:1.54)||y<(slide?.16:.43)||dx<-.23||dx>(slide?1.62:1.16)+teamRating(1)*.006)return
  if(phase==='spike'){
   if(!tut&&ball[0]<-.75)send('FREE BALL',1)
   return
@@ -398,7 +398,7 @@ function arrive(){
  switch(phase){
  case 'enemyServe':note('JUMP SERVE');fly('dig',[-6.25,.14,1],1.82,1.74);break
  case 'receive':{
-  const beaten=serveHit&&Math.random()<(bonus(0)?.34:.16)||combo&&(combo>=4||power===3&&combo>level||Math.random()<.21*power-.075*level)
+  const beaten=serveHit&&Math.random()<(bonus(0)?.34:.16)+teamRating(0)*.002||combo&&(combo>=4||power===3&&combo>level||Math.random()<.21*power-.075*level+teamRating(0)*.002)
   if(!tut&&beaten){fly('land',[ball[0]+.38,.14,1],.17,0);return}
   serveHit=false;note('RECEIVE');fly('theirset',[3,2,-1.7],.9,2);break
  }
@@ -479,7 +479,7 @@ function step(dt){
  let target=phase==='dig'?end[0]+.08:phase==='block'?-.8:phase==='spike'?-1.84:phase==='pass'?-3.6:combo%2?-1.2:-4.7
  let goals=[target,phase==='pass'?-2.9:-2.25,phase==='dig'?-7.7:-6.2,phase==='enemyServe'?(players[3].jump?8.8:9.35):phase==='serve'&&server?9.35:phase==='receive'?aiTarget+.64:6,phase==='theirset'?3:4,phase==='attack'?1.46:2.3]
  players.forEach((p,i)=>{
-  let v=i?5.5:p.jump?5.25:8.3,dx=clamp(goals[i]-p[0],-v*dt,v*dt)
+  let v=i?5.5:(p.jump?5.25:8.3)*(1+teamRating(2)*.006),dx=clamp(goals[i]-p[0],-v*dt,v*dt)
   if(!i){
    if(phase==='serve'&&!server)dx=0
    else if(slide>0)dx=slideDir*dt*slide*(bonus(2)?24:18)
@@ -593,8 +593,8 @@ function player(p,i,preview=false){
  const id=i<3?lineup[i]:i,dir=i<3?1:-1
  let [X,Y]=proj(...p),k=24/(24-p[2]),team=i<3?kits[profile.kit][3]:colors[level]
  const appearance=i<3&&id>=5?id+1:id
- let skin=['#bd7552','#f6bc93','#eb9e72','#ffd0a2','#a56852','#e7a076','#eb9e72','#efb895'][appearance]
- let hair=['#eef7ff','#263555','#fa5347','#ffe080','#49366a','#172338','#eb5028','#172955'][appearance]
+ let skin=['#bd7552','#f6bc93','#eb9e72','#ffd0a2','#a56852','#e7a076','#eb9e72','#efb895','#874928','#f1c295','#d78e58'][appearance]
+ let hair=['#eef7ff','#263555','#fa5347','#ffe080','#49366a','#172338','#eb5028','#172955','#322831','#ffdf89','#7242a8'][appearance]
  let jersey=i<3?kits[profile.kit][2]:team,trim=i<3?team:white
  if(preview){X=Y=0;k=1}
  const air=lift(p),rise=air*61*(p.vertical||1.30)
