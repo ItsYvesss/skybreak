@@ -40,7 +40,7 @@ function showSkills(upgraded=false){
  <div class="measure">${tiers[rank].toFixed(2)} m ${max?'<b>MAX</b>':'<span>→</span> <b>'+tiers[rank+1].toFixed(2)+' m</b>'}</div>
  <div class="unlock ${max?'lit':''}"><strong>ϟ　BOOM JUMP</strong><span>${max?'UNLOCKED':'LEVEL 5'}</span><div>${max?'Jump normally to launch. Click near the peak to unleash a Boom Spike.':'Unlock a 2 m jump and a faster, explosive spike at the top of your jump.'}</div></div>
  <div class="spend"><button class="go" onclick="raiseJump()" ${!bank||max?'disabled':''}>${max?'✓　MAX LEVEL':finalStep?'UNLOCK BOOM　·　1 SP':'＋　JUMP　·　1 SP'}</button>
- <button onclick="${between?'leaveSkills()':'begin()'}">${between?'RESUME':'PLAY MATCH'}　▶</button></div>
+ <button onclick="${between?'leaveSkills()':'modes()'}">${between?'RESUME':'PLAY MATCH'}　▶</button></div>
  <div class="saveState" role="status">${temporary?'Storage unavailable. Progress lasts this session.':upgraded?max?'BOOM JUMP UNLOCKED':'Jump upgraded to level '+rank:!bank&&!max?'Score in a match to level up.':'Upgrades apply to your ace.'}</div>
  <div class="showcase"><canvas width="640" height="600" aria-label="Animated jump and spike preview"></canvas>
  <span>${previewBoom?'BOOM PREVIEW':max?'BOOM JUMP':'CURRENT JUMP'}</span>

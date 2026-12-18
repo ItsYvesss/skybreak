@@ -1,0 +1,233 @@
+/* Clubhouse UI • safe insets are outside the main court. */
+#club{--yellow:#ffda62;--edge:3.8cqw;--shade:#110c1e99;--scale:1cqw;position:fixed;z-index:8;inset:0;container-type:size;font:600 1rem "Trebuchet MS",Arial,sans-serif;isolation:isolate;background:#13121a;color:white}
+#club[hidden]{display:none}
+#club *{box-sizing:border-box}
+#club button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;border:1px solid #ffffff53;border-radius:.44em;letter-spacing:0;font:600 1.4cqw/1.23 "Trebuchet MS",Arial,sans-serif;transform:none;margin:0;padding:.8em 1.25em;background:#18191fd9;white-space:normal;transition:filter .15s,scale .16s}
+#club button:not(:disabled):hover{color:white;filter:brightness(1.22);scale:1.03}
+#club button:not(:disabled):active{scale:.96;filter:brightness(1.25)}
+#club .yellow{background:linear-gradient(110deg,#ffe27a,#ffce48);box-shadow:0 .16em .55em #1209144d,inset 0 .05em #fff7aa;color:#211925!important;border-color:#ffdf78}
+#club small{font:500 .8em/1.25 inherit;font-family:inherit;letter-spacing:.02em;font-size:.8em;display:block}
+#club .ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+#club .art{background-image:url(cards.webp);background-size:406% auto;background-position:var(--pos) 20%;background-repeat:no-repeat}
+#club .art[style*="33.333"]{background-position:33.55% 20%}
+#club .art[style*="66.666"]{background-position:66.45% 20%}
+#club .scene,#club.screen:before,#club.dialogue:before{position:absolute;inset:0;background:center top/cover no-repeat url(room.webp);z-index:-2;content:""}
+#club .scene{background-size:auto 100%;background-color:#20130e}
+#club .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c050773,transparent 31%,transparent 68%,#0e0910a6),linear-gradient(#10091259,transparent 16%,transparent 78%,#0c040983)}
+#club .glint{pointer-events:none;position:absolute;inset:0;overflow:hidden;z-index:-1}
+.glint:after,.glint:before{position:absolute;content:"";width:.16cqw;height:.16cqw;border-radius:50%;background:#ffdfa8;box-shadow:6cqw 48cqh 3px #ffd88a,18cqw 17cqh 2px #ffec98,26cqw 55cqh 3px #ffeeaf,29cqw 31cqh 1px gold,33cqw 66cqh 3px #fff,56cqw 27cqh 3px #fff,67cqw 68cqh 2px #fff,73cqw 70cqh 3px yellow,78cqw 39cqh 1px #fff,85cqw 59cqh 4px #fff,91cqw 48cqh 3px gold;animation:dust 7s infinite alternate ease-in-out}
+.glint:after{top:29%;animation-delay:-4s}
+@keyframes dust{from{translate:0 2cqh;opacity:.3}to{translate:2cqw -12cqh;opacity:.95}}
+#club .identity,#club .topbar,#club .photoBtn,#club .leftbar,#club .rightbar,#club .feature,#club .playbox,#club .tinyLogo{position:absolute}
+#club .identity,#club .leftbar,#club .feature,#club .photoBtn{left:calc(var(--edge) + env(safe-area-inset-left))}
+#club .rightbar,#club .topbar,#club .playbox{right:calc(var(--edge) + env(safe-area-inset-right))}
+#club .identity{top:calc(3.4cqh + env(safe-area-inset-top))}
+#club .profile,#club .bare,#club .action,#club .tinyLogo button{border:0;padding:0;background:none;text-shadow:0 .08em .2em #09030a,0 0 .5em #170e11}
+#club .profile{text-align:left;font-weight:800;font-size:1.65cqw;line-height:1.4}
+#club .profile small{color:#ffd576;font-weight:bold;margin-top:.15em}
+#club .profile .ic{fill:currentColor;height:1.02em;width:1.02em}
+#club .avatar{width:5cqw;height:5cqw;border-radius:13%;border:2px solid white;box-shadow:0 .15em .5em #0006;flex:none}
+#club .topbar{top:calc(4.2cqh + env(safe-area-inset-top));display:flex;align-items:center;gap:2cqw}
+#club .meters{display:flex;gap:1.25cqw;align-items:center;margin-left:auto}
+#club .meter{background:linear-gradient(90deg,#100c1200,#131019a3 28%,#1310196b);border:none;border-radius:2em;font-size:1.28cqw;height:1.9em;padding:0 1em 0 0;min-width:6.6em;justify-content:space-between;gap:.8em;text-shadow:0 .1em .18em #120910}
+#club .meter.sp svg,#club .meter.cup svg{width:1.8em;height:1.8em;fill:#7bdfff;stroke:#183c62;filter:drop-shadow(0 .06em .07em #0006)}
+#club .meter.cup svg{fill:#ffdb62;stroke:#fff4bd;stroke-width:1.3}
+#club .money{display:inline-flex;gap:.45em;align-items:center;justify-content:center}
+#club .meter .money{justify-content:space-between;width:100%}
+#club .coin{border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(135deg,#fff7b8,#ffb627 68%);box-shadow:inset 0 0 0 .12em #ffefae,0 .1em .15em #43250877;width:1.43em;height:1.43em;color:#fff6c9}
+#club .coin svg{width:87%;height:87%;filter:drop-shadow(0 1px #aa5f07)}
+#club .meter .coin{font-size:1.36em}
+#club .bare{font-size:1.65cqw;min-width:2em;min-height:2em;filter:drop-shadow(0 .1em .18em #0008)}
+#club .topbar .bare svg{stroke-width:3}
+#club .photoBtn{top:calc(15cqh + env(safe-area-inset-top));padding:.4em;background:#0807128c;font-size:1.32cqw}
+#club.photo>:not(.scene,.glint,.photoBtn){display:none}
+#club.photo .photoBtn{opacity:.55}
+#club .leftbar,#club .rightbar{display:flex;flex-direction:column;align-items:flex-end;top:31%;gap:.15cqh}
+#club .leftbar{align-items:center;top:25%}
+#club .action{position:relative;flex-direction:row-reverse;font-size:1.65cqw;height:9.4cqh;gap:1.12cqw;font-weight:700;letter-spacing:-.02em}
+#club .action .ic{width:1.55em;height:1.55em;filter:drop-shadow(0 .08em .14em #1e0c10)}
+#club .leftbar .action{font-size:1.19cqw;flex-direction:column;gap:.4cqh;width:6.2cqw;height:13.3cqh}
+#club .leftbar .ic{width:2.65em;height:2.65em;fill:#f85b53;stroke:#fff0cf;stroke-width:1.55}
+#club .gift .ic{fill:#f7b82d;stroke:#fff9ce}
+#club .bolt .ic{fill:#6ae6ff;stroke:#e7fbff}
+#club .ping:after{content:"";position:absolute;right:-.1em;top:10%;width:.46em;height:.46em;transform:rotate(45deg);border:.12em solid #ff7060;background:#fd2734;box-shadow:0 0 .5em #991a11}
+#club .feature,#club .playbox{bottom:calc(4.5cqh + env(safe-area-inset-bottom))}
+#club .promo{position:relative;overflow:hidden;width:23.2cqw;height:20.8cqh;border:1px solid #ffc8788c;box-shadow:0 .4em 1em #10071266;padding:0;background:linear-gradient(125deg,#110e26,#732831);text-align:left;justify-content:flex-start}
+#club .promo .art{position:absolute;width:57%;height:100%;right:0;top:0;mask-image:linear-gradient(90deg,transparent,#000 35%);background-position-y:25%}
+#club .promo>div+div{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:1em;width:100%;background:linear-gradient(10deg,#0c0812,transparent 74%);text-shadow:0 .1em .16em #090410}
+#club .promo strong{font-size:1.24em}
+#club .promo small{color:#ffe187;font-size:.72em;margin-bottom:auto;letter-spacing:.075em}
+#club .promo span:not(.coin,.money){font-size:.79em;margin-top:.3em}
+#club .playbox{display:grid;gap:1.2cqh;width:18.2cqw}
+#club .chapter{font-size:1.38cqw;text-align:left;line-height:1.25;justify-content:space-between;padding:.55em .7em;height:8.6cqh;background:#141118db}
+#club .chapter>div{border-left:.19em solid #ffda62;padding-left:.56em}
+#club .chapter small{font-weight:400;color:#f2eae2}
+#club .chapter svg{color:#ffe396;width:1em}
+#club .launchMatch{height:10.8cqh;font-size:2.1cqw;font-weight:bold;gap:.55em;border-radius:.23em}
+#club .launchMatch svg{width:1.22em;stroke-width:2.6}
+#club .tinyLogo{bottom:3cqh;left:50%;translate:-50% 0}
+#club .tinyLogo img{width:15cqw;filter:drop-shadow(0 .2em .45em #04050b77)}
+#club.screen:before{filter:blur(13px) brightness(.38);scale:1.1}
+#club.screen{overflow:hidden;background:#100e17}
+#club header{height:15%;display:flex;align-items:center;gap:1.3cqw;padding:env(safe-area-inset-top) calc(3.5cqw + env(safe-area-inset-right)) 0 calc(3.5cqw + env(safe-area-inset-left));background:linear-gradient(#0607178c,transparent)}
+#club header strong{font-size:2.15cqw;font-weight:500}
+#club .content{position:absolute;inset:15% env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;align-items:center;justify-content:center;padding:0 4cqw 3cqh;gap:2cqw;font-size:1.4cqw}
+#club .posters,#club .episodesList{display:flex;width:94%;height:80%;gap:1.45cqw}
+#club .poster,#club .episode{position:relative;overflow:hidden;isolation:isolate;flex:1;background:#10131d;padding:1.25em .5em;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 .5em 1em #0005;border-radius:.5em}
+#club .poster .art,#club .episode .art,#club .eclipse{position:absolute;inset:0;z-index:-2}
+#club .poster:after,#club .episode:after{position:absolute;inset:0;background:linear-gradient(#050511da,transparent 36%,transparent 50%,#070a14f2);content:"";z-index:-1}
+#club .poster strong{font-size:1.32em;display:flex;gap:.38em;align-items:center;text-shadow:0 .15em .3em #080919}
+#club .poster span,#club .episode em{display:flex;align-items:center;gap:.5em;color:#ffe48a;font-size:.94em;font-style:normal}
+#club .poster .ic{width:1.15em}
+#club .episode{align-items:flex-start;justify-content:flex-end;text-align:left;padding:1.45em}
+#club .episode:after{background:linear-gradient(transparent 15%,#080817d9 60%,#090817 100%)}
+#club .episode .art{background-position-y:9%}
+#club .eclipse{background:center top/cover url(arena.webp)}
+#club .episode small,#club em{color:var(--yellow);font-weight:bold;letter-spacing:.08em}
+#club .episode strong{font-size:1.53em;display:block;margin:.34em 0}
+#club .episode span{display:block;font-size:.9em;line-height:1.33;min-height:3.9em;font-weight:400}
+#club .episode:disabled{opacity:.68}
+#club .box,#club .prize{border:1px solid #ffffff40;background:#0b0c14bc;padding:1.5em 2em;width:50cqw;border-radius:.7em;text-align:center;box-shadow:0 .5em 1.5em #0003}
+#club .box>.ic,#club .prize>.ic{font-size:3em;color:var(--yellow)}
+#club h2{font-size:1.75em;margin:.46em 0}
+#club p{width:auto;color:#edeef3;line-height:1.48;margin:.8em 0;min-height:0;font:400 1em/1.45 "Trebuchet MS",Arial,sans-serif}
+#club .row{display:flex;justify-content:space-between;align-items:center;gap:.8em;padding:.7em 0;text-align:left}
+#club .row+.row{border-top:1px solid #ffffff26}
+#club .row small{color:#cfd5e7;margin-top:.45em}
+#club .row button{margin-left:auto;min-width:10em}
+#club .kit{display:flex;align-items:center;gap:1em}
+#club .kit svg{font-size:1.9em;fill:var(--base)}
+#club .grid{display:grid;grid-template-columns:1fr 1fr;gap:.7em}
+#club .wordmark{width:17em;margin-bottom:1em}
+#club .box>button+button{margin-left:.5em}
+#club .tourney:before,#club.tourney:before,#club.prep:before,#club.result:before{background:center/cover url(arena.webp);filter:brightness(.27) blur(4px)}
+#club .tree{display:flex;width:61%;height:92%;gap:4cqw}
+#club .round{display:flex;flex:1;position:relative;flex-direction:column;justify-content:space-around}
+#club .round>small{position:absolute;top:-.6em;letter-spacing:.14em;color:#e2dfd9;text-transform:uppercase}
+#club .pair{position:relative;font-weight:500;letter-spacing:.1em}
+#club .pair div{display:flex;align-items:center;justify-content:space-between;border-bottom:.16em solid #538dec;padding:.35em .25em}
+#club .pair div+div{border-color:#fd5c69}
+#club .round:last-child .pair div{border-color:#d5ae61}
+#club .pair .ic{width:1em;height:1em}
+#club .pair .won,#club .pair .us{color:#ffda62;font-weight:800}
+#club .round:not(:last-child) .pair:after{content:"";position:absolute;border:1px solid #ffffff65;border-left:none;width:2cqw;left:100%;top:50%;height:8.9cqh}
+#club .round:nth-child(2) .pair:after{height:17.9cqh}
+#club .round:not(:last-child) .pair:last-child:after,#club .round:first-child .pair:nth-child(3):after{transform:scaleY(-1);transform-origin:top}
+#club .round:not(:first-child) .pair:before{content:"";position:absolute;right:100%;top:50%;width:2cqw;height:1px;background:#ffffff65}
+#club .prize{width:30%;margin-left:2cqw;padding:1.6em 1.25em}
+#club .prize strong{display:block;color:var(--yellow);margin-top:.45em}
+#club .prize button{width:100%;margin-top:.5em}
+
+
+#club .teamWrap{width:100%;text-align:center}
+#club .tabs,#club .tools,#club .ready,#club .formation,#club .formation>div{display:flex;align-items:center;justify-content:center;gap:.6em}
+#club .tabs{gap:0}
+#club .tabs button{border-radius:0;border:none;background:#16151a80}
+#club .tabs button.chosen{color:var(--yellow);background:#171720ea;border-bottom:.15em solid currentColor}
+#club .teamWrap h2{font-size:1.25em;letter-spacing:.1em;margin:.8em 0}
+#club .formation{position:relative;isolation:isolate;gap:5cqw}
+#club .formation:before{content:"";position:absolute;width:69%;height:39%;bottom:-4%;background:linear-gradient(90deg,transparent 33%,white 33%,white 33.6%,transparent 33.6%,transparent 66%,white 66%,white 66.6%,transparent 66.6%),linear-gradient(#dd5955,#ff8e69);border:.25em solid white;transform:perspective(20em) rotateX(42deg);z-index:-1}
+#club .slot{display:flex;flex-direction:column;justify-content:flex-end;position:relative;background:linear-gradient(#252634ce,#20242f88);width:8.8cqw;height:25cqh;gap:0;padding:0 0 .4em;overflow:hidden;box-shadow:inset 0 -2.7em 1.45em #0b0911d4}
+#club .slot:disabled{opacity:1}
+#club .slot.selected{border:2px solid var(--yellow);background-color:#ffce4566}
+#club .slot canvas,#club .slot .art{position:absolute;inset:0;width:100%;height:88%;object-fit:contain;z-index:-1}
+#club .slot{isolation:isolate}
+#club .slot span,#club .slot small{text-shadow:0 .12em .3em black;background:#11121cc4;min-width:100%;padding:.08em}
+#club .slot small{color:#ffdd75;font-size:.68em}
+#club .teamWrap p{font-size:.89em;margin:1.3em 0 .6em}
+#club .tools button{font-size:.92em;padding:.6em 1.2em}
+#club .ready{justify-content:flex-end;margin-top:1.1em}
+#club .ready button{min-width:14em}
+#club .bonuses{margin:auto}
+#club.dialogue:before{filter:brightness(.36) blur(7px)}
+#club.dialogue{overflow:hidden}
+#club .duo{position:absolute;inset:0 6%;display:flex;justify-content:space-around;align-items:flex-end}
+#club .duo .art{width:42%;height:95%;border-radius:1cqw;transition:opacity .22s;mask-image:linear-gradient(#000 52%,transparent);box-shadow:0 0 4cqw #0008;background-position-y:8%}
+#club .turn0 .art:first-child,#club .turn1 .art:last-child{filter:saturate(.4) brightness(.5);scale:.92}
+#club .dialogtop,#club .say{position:absolute;display:flex;align-items:center;gap:.7em;left:4%;right:4%;padding:1.1em 1.4em;border-radius:.6em;font-size:1.6cqw}
+#club .dialogtop{top:env(safe-area-inset-top);color:#fff;left:env(safe-area-inset-left);right:env(safe-area-inset-right);background:linear-gradient(#02020cda,transparent)}
+#club .dialogtop strong{margin-right:auto;text-shadow:0 2px 4px #040517}
+#club .say{bottom:calc(5% + env(safe-area-inset-bottom));background:linear-gradient(115deg,#0e121efd,#161626ec);border:1px solid #fff6;border-left:.21em solid var(--yellow);box-shadow:0 .5em 2em #0005;display:block;line-height:1.43}
+#club .say strong{color:var(--yellow);font-size:1.25em}
+#club .say>div:first-of-type{min-height:2.5em;font-weight:400}
+#club .say>div:last-child{text-align:right}
+#club .say button{margin-left:.65em;min-width:8em}
+#club .warning{position:absolute;top:15%;right:4%;font-size:1em;background:#371212}
+@media (min-aspect-ratio:2/1){
+ #club .scene{background-size:cover;background-position:50% 11%}
+ #club .content{font-size:2.7cqh}
+ #club button{font-size:2.7cqh}
+ #club .action{font-size:3.25cqh}
+ #club .leftbar .action{font-size:2.4cqh}
+ #club .promo{font-size:2.85cqh}
+ #club .chapter{font-size:2.8cqh}
+ #club .launchMatch{font-size:4.5cqh}
+ #club .slot{height:24cqh}
+ #club .tree{height:92%}
+}
+@media(max-aspect-ratio:4/5){
+ #club{--edge:4cqw}
+ #club .scene{background-size:auto 76%;background-position:center 35%;background-color:#100d15}
+ #club .scene:after{background:linear-gradient(#100d15 7%,transparent 24%,transparent 46%,#100d1555 63%,#100d15 86%),linear-gradient(90deg,#100d1559,transparent 40%,#100d1544)}
+ #club .profile{font-size:4.2cqw}
+ #club .avatar{width:11cqw;height:11cqw}
+ #club .identity{top:calc(2.5cqh + env(safe-area-inset-top))}
+ #club .topbar{top:calc(2.6cqh + env(safe-area-inset-top))}
+ #club .meter{font-size:3.15cqw;min-width:0;padding:0 .6em 0 0;gap:.34em;height:2em}
+ #club .bare{font-size:4.6cqw}
+ #club .photoBtn{top:calc(12cqh + env(safe-area-inset-top));font-size:3.8cqw}
+ #club .leftbar{top:32%;gap:.75cqh}
+ #club .rightbar{top:39%;gap:.75cqh}
+ #club .leftbar .action,#club .rightbar .action{flex-direction:column;gap:.45cqh;width:19cqw;height:8.7cqh;font-size:3.1cqw;text-shadow:0 1px 3px #000,0 0 7px #000}
+ #club .rightbar .ic,#club .leftbar .ic{width:7.3cqw;height:7.3cqw}
+ #club .leftbar{left:1.3%}
+ #club .rightbar{right:1.3%}
+ #club .ping:after{right:12%}
+ #club .feature,#club .playbox{bottom:calc(2.4cqh + env(safe-area-inset-bottom));width:44cqw}
+ #club .promo{width:100%;height:17cqh;font-size:3.4cqw}
+ #club .promo>div+div{padding:.8em}
+ #club .playbox{gap:.85cqh}
+ #club .chapter{font-size:3.5cqw;height:7.8cqh}
+ #club .launchMatch{font-size:5.3cqw;height:8.35cqh}
+ #club .tinyLogo{bottom:calc(20.2cqh + env(safe-area-inset-bottom))}
+ #club .tinyLogo img{width:34cqw}
+ #club header{height:calc(10cqh + env(safe-area-inset-top));gap:2cqw}
+ #club header strong{font-size:4.6cqw}
+ #club header .meter:not(.gold){display:none}
+ #club .content{inset:calc(10cqh + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);font-size:3.68cqw;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:4cqh;padding:3cqh 4cqw}
+ #club .content,#club .content *{touch-action:pan-y}
+ #club .content>*{flex:none}
+ #club button{font-size:3.6cqw;padding:.9em}
+ #club .posters{width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2.8cqw}
+ #club .poster strong{font-size:1.09em}
+ #club .poster span{font-size:.86em}
+ #club .poster .art{background-position-y:5%}
+ #club .episodesList{width:100%;height:auto;display:grid;gap:3cqw}
+ #club .episode{padding:1.45em 1.1em 1.45em 32%}
+ #club .episode .art,#club .eclipse{width:36%;mask-image:linear-gradient(90deg,#000 40%,transparent)}
+ #club .episode:after{background:none}
+ #club .box,#club .prize{width:100%;padding:1.1em}
+ #club .row button{min-width:8em}
+ #club .tree{width:100%;height:44cqh;min-height:76cqw;font-size:3.2cqw;gap:3cqw}
+ #club .tree .pair:after{height:max(5.5cqh,9.5cqw);width:1.5cqw}
+ #club .tree .round:nth-child(2) .pair:after{height:max(11cqh,19cqw)}
+ #club .tree .pair:before{width:1.5cqw}
+ #club .prize{margin:0}
+ #club .prize>.ic{font-size:1.8em}
+ #club .prize h2{font-size:1.2em;margin:.3em}
+ #club .prize p{margin:.4em}
+ #club .formation{flex-direction:column;gap:2cqh}
+ #club .formation:before{width:88%;height:32%}
+ #club .slot{width:25cqw;height:17cqh;min-height:28cqw}
+ #club .tabs button,#club .tools button{font-size:3.1cqw}
+ #club .ready button{min-width:0;flex:1}
+ #club .ready{margin-top:2em}
+ #club .duo{inset:13% -5% 31%}
+ #club .duo .art{width:52%;background-position-y:0}
+ #club .dialogtop,#club .say{font-size:4cqw;padding:.85em}
+ #club .dialogtop strong{font-size:.87em}
+ #club .dialogtop button{white-space:nowrap}
+ #club .say>div:first-of-type{min-height:4.6em}
+}
+@media(prefers-reduced-motion:reduce){#club *{transition:none!important;animation:none!important}}
+

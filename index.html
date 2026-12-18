@@ -5,9 +5,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>SKYBREAK • YVZ Volleyball</title>
-<link rel="stylesheet" href="hero.css">
-<link rel="preload" href="cover.webp" as="image">
-<link rel="preload" href="arena.webp" as="image">
+<link rel="stylesheet" href="club.css">
+<link rel="preload" href="room.webp" as="image">
+<link rel="preload" href="gym.webp" as="image">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#030815;display:grid;place-items:center;height:100dvh;color:white;font: bold 2cqw Arial}main{width:min(100vw,177.77dvh);aspect-ratio:16/9;position:relative;overflow:hidden;container-type:inline-size;background:#081422}canvas,section,article{position:absolute;inset:0;width:100%;height:100%}section{background:linear-gradient(90deg,#040917 0%,#040917aa 30%,transparent 63%),url(cover.webp) center/cover;padding:6cqw}h1{font:italic 1000 8.2cqw/.85 Arial;letter-spacing:-.65cqw;margin:3cqw 0 1cqw;transform:skew(-6deg)}b{color:#52ffbf}small{letter-spacing:.35cqw;font-size:1.1cqw}p{font:1.55cqw/1.45 Arial;width:35cqw;color:#e1eafa;min-height:5cqw}button{font:italic 900 1.65cqw Arial;background:#102139e8;border:1px solid #ffffff50;color:white;transform:skew(-9deg);padding:1.25cqw 2cqw;cursor:pointer;margin:.3cqw}button:hover,button:active,.go{background:#54ffc0;color:#021829}.go{min-width:21cqw}article{background:#060b18;display:grid;place-content:center;text-align:center;animation:fade .4s 1.4s forwards}i{height:.35cqw;background:#54ffc0;animation:load 1.35s forwards;margin:2cqw 0}@keyframes load{from{width:0}to{width:100%}}@keyframes fade{to{opacity:0;visibility:hidden}}nav{position:absolute;bottom:2%;left:2%;right:2%;display:flex;align-items:center}#pause{position:absolute;right:2%;top:2%}[hidden]{display:none}
 body{height:100vh;height:100dvh;overflow:hidden}main{width:min(100vw,177.77vh);width:min(100vw,177.77dvh);font:700 1.55cqw Arial}
@@ -64,7 +64,7 @@ nav button:active{transform:scale(.94);background:#ffdc72;color:#001b37}
 #movie{position:absolute;inset:0;width:100%;height:100%;background:#040b19;pointer-events:none}
 </style><link rel="stylesheet" href="skills.css"><link rel="stylesheet" href="mobile.css"><main>
 <canvas id="court" width=1440 height=810></canvas>
-<video id="movie" src="opening.mp4" preload="auto" playsinline disablepictureinpicture hidden></video>
+<video id="movie" src="opening.mp4" preload="none" playsinline disablepictureinpicture hidden></video>
 <div id=hud hidden><button id=pause aria-label="Pause or resume" onclick="freeze()">Ⅱ</button><button id=exit onclick="home()">MENU</button>
 <button id="skillHUD" hidden onclick="showSkills()">SKILLS</button>
 <div id="pocketScore">
@@ -90,7 +90,7 @@ nav button:active{transform:scale(.94);background:#ffdc72;color:#001b37}
 <button class="voice" onclick="toggleVoice()" aria-pressed="true">VOICE ON</button>
 <button class="again" onclick="repeatVoice()" title="Replay YVZ’s line (R)">↻ REPLAY</button>
 </div>
-<article id=gate><small><b>YVZ</b>　 /　 VOLLEYBALL　 3 × 3</small><h1 class="brand"><img src="logo.webp" alt="SKYBREAK"></h1>
+<article id=gate hidden><small><b>YVZ</b>　 /　 VOLLEYBALL　 3 × 3</small><h1 class="brand"><img src="logo.webp" alt="SKYBREAK"></h1>
 <button class=go onclick="launch()">▶　 START WITH SOUND</button><button onclick="skipIntro()">ENTER SILENTLY</button></article>
 <button id=skip hidden onclick="skipIntro()">SKIP　›</button>
-</main><script src="film.js"></script><script src="skills.js"></script><script src="game.js"></script><script src="hero.js"></script></html>
+</main><div id="club" hidden></div><script src="film.js"></script><script src="skills.js"></script><script src="game.js"></script><script src="club.js"></script><script>skipIntro()</script></html>

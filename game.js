@@ -61,14 +61,14 @@ function skipIntro(reveal=false){
  movie.onended=movie.onwaiting=movie.onerror=movie.onplaying=null
  music.pause();gate.hidden=skip.hidden=true;home()
  if(reveal&&menu.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
- for(const layer of [document.getElementById('hero'),menu])layer.animate([
+ for(const layer of [club])layer.animate([
   {clipPath:'polygon(-21% 0,-1% 0,-21% 100%,-21% 100%)',transform:'scale(1.055)'},
   {clipPath:'polygon(-21% 0,124% 0,103% 100%,-21% 100%)',transform:'scale(1)'}
  ],{duration:530,easing:'cubic-bezier(.22,.66,.24,1)'})
 }
-const squad=['YVZ','KAI','REI'],nums=[10,7,11],roles=['ACE','SETTER','DEFENDER']
+const squad=['YVZ','KAI','REI','','','REN','SORA'],nums=[10,7,11,0,0,12,4],roles=['ACE','SETTER','DEFENDER']
 let lineup=[0,1,2],tut=false,serveHit=false,slide=0
-try{let a=JSON.parse(localStorage.skyTeam);if(a?.slice().sort().join()==='0,1,2')lineup=a}catch{}
+try{let a=JSON.parse(localStorage.skyTeam);if(Array.isArray(a)&&a.length===3&&new Set(a).size===3&&a.every(i=>[0,1,2,5,6].includes(i)))lineup=a}catch{}
 // YVZ tutorial • ElevenLabs Liam (TX3LPaxmHKxFdv7VOQHJ)
 // yvz-coach.mp3 • take tGAg4xeKNpTvDzGoytfn. Each range ends in a pause.
 const lines={
@@ -130,30 +130,13 @@ function repeatVoice(){
  if(coachMuted)return toggleVoice()
  openAudio();say(coachLine)
 }
-function home(title='',copy=stories[level]){
- inSkills=between=false;clearControls();stopLine();playing=false;paused=false;tut=false;hud.hidden=true;menu.hidden=false;menu.className=''
- menu.innerHTML=`<small><b>YVZ</b>　/　VOLLEYBALL　3 × 3</small><button class=top onclick="stopLine();opening=true;started=false;music.currentTime=0;launch()">↻　REPLAY INTRO</button>
- ${title?'<h1>'+title+'</h1>':'<h1 class="brand"><img src="logo.webp" alt="SKYBREAK"></h1>'}<small><b>STORY CUP</b>　/　0${level+1}　 VS　 ${teams[level]}</small><p>${copy}</p>
- <button class=go onclick="begin()">PLAY MATCH　▶</button><button onclick="guide()">TUTORIAL</button>
- <div class=mode>${teams.map((n,i)=>'<button '+(i>unlocked?'disabled':i===level?'class=active':'')+' onclick="level='+i+';home()">0'+(i+1)+'　'+n+'</button>').join('')}</div>
- <div class=mode><button onclick="manager()">TEAM MANAGER　›</button><button class="skillsBtn" onclick="showSkills()">ϟ SKILLS　${bank} SP</button>　<small>ACE　<b>${squad[lineup[0]]}</b></small></div>`
-}
+
 function portrait(el,n){
  function paint(){if(!el.isConnected)return;let [a,b,w,h]=poses[n],ctx=el.getContext('2d')
  let scale=Math.min(500/w,680/h);ctx.drawImage(sheet,a,b,w,h,250-w*scale/2,20,w*scale,h*scale)}
  if(sheet.naturalWidth)paint();else sheet.addEventListener('load',paint,{once:true})
 }
-function manager(sel=-1){
- stopLine()
- menu.className='manager'
- menu.innerHTML=`<small>VENOMS　/　STARTING THREE</small><h1>TEAM <b>MANAGER</b></h1>
- <button class=top onclick="home()">‹　MENU</button>
- <div class=cards>${lineup.map((id,i)=>`<button class="${sel===i?'selected':''}" onclick="swap(${sel},${i})">
- <canvas width=500 height=560></canvas><em>${roles[i]}</em><span><strong>${squad[id]}　<b>#${nums[id]}</b></strong><br>${['Power serve • More aces','High set • More air time','Slide • Longer reach'][id]}<br><b>${i===id?'BONUS ACTIVE':'BEST AT '+roles[id]}</b></span></button>`).join('')}</div>
- <p>${sel<0?'Pick two players to swap roles. You control the ace.':'Choose a teammate to swap with '+squad[lineup[sel]]+'.'}<br>Changes save automatically on this device.</p><button class=go onclick="begin()">PLAY MATCH　▶</button>`
- menu.querySelectorAll('canvas').forEach((el,i)=>portrait(el,[0,3,4][lineup[i]]))
-}
-function swap(a,b){if(a<0)return manager(b);[lineup[a],lineup[b]]=[lineup[b],lineup[a]];try{localStorage.skyTeam=JSON.stringify(lineup)}catch{}manager()}
+
 function guide(){
  menu.className='manager guide'
  menu.innerHTML=`<small>VENOMS　/　TRAINING COURT</small><h1>FIRST <b>FLIGHT</b></h1>
@@ -194,7 +177,7 @@ function begin(training=false){
  if(opening)return
  inSkills=between=false
  stopLine();openAudio()
- tut=training;auto=tut;clearControls();assist.innerText=auto?'AUTO RUN':'MANUAL'
+ club.hidden=true;tut=training;auto=tut||profile.assist;clearControls();assist.innerText=auto?'AUTO RUN':'MANUAL'
  prev=0;slowFrames=0;resolution(preferredWidth());score=[0,0];playing=true;paused=false;pause.innerText='Ⅱ';menu.hidden=true;hud.hidden=false;reset(0)
 }
 function toggleRun(){auto=!auto;assist.innerText=auto?'AUTO RUN':'MANUAL'}
@@ -216,7 +199,7 @@ function fly(name,target,time,h){
 function note(a){msg=a;timer=.58;sound(235);shake=.065}
 function point(s){
  if(phase==='point')return
- if(!s&&!tut)award()
+ if(!s&&!tut){award();profile.coins+=10;profile.points++;saveClub()}
  score.lastWinner=s;score[s]++;phase='point';t=0;note(s?'RIVAL POINT':tut?'VENOMS +1':'VENOMS +1   /   +1 SP');timer=1.22;sound(s?150:770,.37)
 }
 // A pointer, touch or F may own the toss. Cancel instead of serving on blur.
@@ -341,7 +324,7 @@ function missed(){
 }
 function setBall(){
  drill='set';notice=''
- fly('spike',[-.94,.14,1],lineup[1]===1?1.93:1.73,3.86)
+ fly('spike',[-.94,.14,1],bonus(1)?1.93:1.73,3.86)
 }
 function send(type,strength){
  const serving=phase==='toss',blocked=type==='BLOCK',p=players[0]
@@ -410,7 +393,7 @@ function arrive(){
  switch(phase){
  case 'enemyServe':note('JUMP SERVE');fly('dig',[-6.25,.14,1],1.82,1.74);break
  case 'receive':{
-  const beaten=serveHit&&Math.random()<(lineup[0]===0?.34:.16)||combo&&(combo>=4||power===3&&combo>level||Math.random()<.21*power-.075*level)
+  const beaten=serveHit&&Math.random()<(bonus(0)?.34:.16)||combo&&(combo>=4||power===3&&combo>level||Math.random()<.21*power-.075*level)
   if(!tut&&beaten){fly('land',[ball[0]+.38,.14,1],.17,0);return}
   serveHit=false;note('RECEIVE');fly('theirset',[3,2,-1.7],.9,2);break
  }
@@ -429,13 +412,7 @@ function arrive(){
  case 'pass':note(squad[lineup[1]]+'  /  SET');setBall();break
  }
 }
-function finish(){
- let win=score[0]===5,last=level
- if(win){level=Math.min(level+1,2);unlocked=Math.max(level,unlocked);try{localStorage.skycup=unlocked}catch{}}
- home(win?last===2?'CUP <b>WON</b>':'VICTORY':'DEFEAT','VENOMS '+score.join(' – ')+' '+teams[last]+'. '+(win?last===2?'Champions of the Story Cup.':stories[level]:'Get under the ball and swing with it just above your head.'))
-}
-// Clock each stride by signed ground distance in the player's facing direction.
-// At the wall, during a dive or in the air the stride stops advancing.
+
 function settle(dt){
  players.forEach((p,i)=>{
   advanceGait(p,i,0,dt)
@@ -489,7 +466,7 @@ function step(dt){
  if(phase==='retry'){settle(dt);if(t>.98)startFeed(drill);return}
  if(phase==='point'||phase==='done'){
   settle(dt)
-  if(t>1.32){if(tut){home('DRILLS <b>✓</b>', 'That’s it! You’re ready for your first match. First to five wins.');say('finish')}
+  if(t>1.32){if(tut){home();say('finish');document.getElementById('coach').hidden=true}
   else if(Math.max(...score)>=5)finish();else reset(score.lastWinner)}
   return
  }
@@ -500,7 +477,7 @@ function step(dt){
   let v=i?5.5:p.jump?5.25:8.3,dx=clamp(goals[i]-p[0],-v*dt,v*dt)
   if(!i){
    if(phase==='serve'&&!server)dx=0
-   else if(slide>0)dx=slideDir*dt*slide*(lineup[2]===2?24:18)
+   else if(slide>0)dx=slideDir*dt*slide*(bonus(2)?24:18)
    else if(dir)dx=dir*v*dt
    else if(phase==='toss')dx=p.launch&&p.jump?dt*1.06:0
    else if(!auto)dx=0
@@ -540,45 +517,73 @@ function dot(x,y,r,col,h=r){c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,h,0,0,
 let cam=0
 function proj(x,y,z){let k=61*24/(24-z+.18*y);return [720+(x-cam+z*.105)*k,590+(z*.32-y)*k]}
 function floor(x,z,w,d,col){poly([[x,z],[x+w,z],[x+w,z+d],[x,z+d]].map(([a,b])=>proj(a,0,b)),col)}
-let stands,crowd
+let crowd
+const hall=new Image()
+hall.src='gym.webp'
 function arena(){
-if(stadiumArt.naturalWidth){
- if(!crowd){
-  crowd=document.createElement('canvas');crowd.width=1610;crowd.height=376
+ if(!crowd&&hall.naturalWidth){
+  crowd=document.createElement('canvas');crowd.width=1620;crowd.height=412
   const ctx=crowd.getContext('2d',{alpha:false})
-  ctx.drawImage(stadiumArt,0,-227,1610,671)
-  const lights=ctx.createLinearGradient(0,0,0,392)
-  lights.addColorStop(0,'#00061944');lights.addColorStop(1,'#050d2670')
-  ctx.fillStyle=lights;ctx.fillRect(0,0,1610,376)
+  ctx.drawImage(hall,0,-100,1620,512)
+  const shade=ctx.createLinearGradient(0,0,0,412)
+  shade.addColorStop(0,'#08081ac9');shade.addColorStop(.64,'#0b142965');shade.addColorStop(1,'#0a1a3226')
+  ctx.fillStyle=shade;ctx.fillRect(0,0,1620,412)
  }
- c.drawImage(crowd,-85-cam*21,0)
-}else{
-if(!stands){
-let ctx=c;stands=document.createElement('canvas');stands.width=1550;stands.height=380;c=stands.getContext('2d')
-let g=c.createLinearGradient(0,0,0,490);g.addColorStop(0,'#04091b');g.addColorStop(1,'#375a86');rect(0,0,1440,810,g)
-for(let j=0;j<12;j++){let y=107+j*23;rect(0,y,1550,18,'#101e37');for(let i=-2;i<84;i++){let x=i*19+(j%2)*8,n=Math.sin(Math.sin(i*17.1+j*23.8)*1773);if(i%18<2)continue;dot(x,y+10,8,n>.65?'#416299':n<-.62?'#793959':'#233856',10);dot(x,y,5,n>.4?'#c28f80':'#101a34');if(n>.96)line([x,y],[x+4,y-14],3,mint)}}
-for(let i=0;i<11;i++){let x=i*160;c.shadowBlur=30;c.shadowColor='#97dfff';rect(x,58,105,9,white);c.shadowBlur=0;poly([[x,65],[x+104,65],[x+255,460],[x-110,460]],'#b0e3ff0b')}
-c=ctx
+ if(crowd)c.drawImage(crowd,-90-cam*22,0)
+ else rect(-10,-10,1460,430,'#233954')
+ // Courtside advertising, free zone and inset regulation lines
+ rect(-10,411,1460,50,'#ddd8cb')
+ for(let i=-1;i<10;i++){
+  const x=i*174-cam*32
+  rect(x,414,173,35,i%2?'#467caf':'#ecf4ed')
+  if(i%3===0)label(i%2?'VENOMS':'SKYBREAK',x+86,438,18,i%2?'#d6f1ff':'#456587')
+ }
+ rect(-10,452,1460,7,'#9ea2a9')
+ const zone=c.createLinearGradient(0,458,0,810)
+ zone.addColorStop(0,'#2879b9');zone.addColorStop(.66,'#529dd7');zone.addColorStop(1,'#367fbe')
+ rect(-10,458,1460,368,zone)
+ rect(-10,458,1460,4,'#c9e9ff88')
+ const green=c.createLinearGradient(0,510,0,702)
+ green.addColorStop(0,'#76be9c');green.addColorStop(.5,'#a1d4a9');green.addColorStop(1,'#7cbd97')
+ floor(-9,-4.5,18,9,green)
+ floor(-3,-4.5,6,9,'#29848630')
+ for(let i=-8;i<=8;i++)floor(i,-4.5,.028,9,'#f3fff310')
+ for(let x of [-9,-3,0,3,9])floor(x-.043,-4.5,.086,9,white)
+ for(let z of [-4.5,4.5])floor(-9,z-.115,18,.23,white)
+ for(let z of [-4.5,4.5]){
+  let [x,y]=proj(0,0,z)
+  dot(x+12,y,36,'#24397150',5);dot(x,y,15,'#113a6b',5)
+  line([x,y],proj(0,2.8,z),8,'#1d2742')
+  line([x-1,y],proj(0,2.78,z),3,'#d4d8db')
+  line([x,y],proj(0,1.94,z),20,'#174978')
+  line([x-2,y-1],proj(0,1.93,z),13,'#167cc5')
+  line([x-6,y-2],proj(0,1.92,z),3,'#55bbec')
+  for(let j=0;j<6;j++)line(proj(0,2.47+j*.13,z),proj(0,2.6+j*.13,z),3,j%2?white:red)
+ }
+ for(let z=-4.5;z<=4.51;z+=.24)line(proj(0,1.45,z),proj(0,2.5,z),1.25,'#071325b5')
+ for(let y=1.45;y<2.5;y+=.11)line(proj(0,y,-4.5),proj(0,y,4.5),1.3,ink)
+ line(proj(0,1.45,-4.5),proj(0,1.45,4.5),2,white)
+ line(proj(0,2.5,-4.5),proj(0,2.5,4.5),6,white)
 }
-c.drawImage(stands,-55-20*cam,0)
+function board(){
+ const rim='#ffdb57'
+ rect(410,25,620,61,'#0d1021c9')
+ rect(410,84,282,3,mint);rect(748,84,282,3,colors[level])
+ label('VENOMS',513,65,29);label(opponent,925,65,29)
+ label(score[0],637,70,43,white);label(score[1],803,70,43)
+ poly([[662,54],[695,17],[745,17],[778,54],[745,95],[695,95]],rim)
+ label(tut?'•':'5',720,44,22,ink);label('VS',720,76,29,ink)
+ label(tut?'TRAINING':matchType==='cup'?rounds[stage].toUpperCase():'FIRST TO 5',720,119,18)
 }
-rect(0,375,1440,99,'#0b1f34');for(let i=-1;i<7;i++){let x=i*260-30*cam;rect(x,382,254,57,i%2?mint:'#0a1528');label(i%2?'YVZ   ///':'SKYBREAK',x+125,421,32,i%2?ink:white)}
-floor(-20,-9,40,18,'#1186aa');for(let i=0;i<36;i++)floor(-9+i*.5,-4.5,.51,9,i%2?'#ec9561':'#f4a169')
-floor(-3,-4.5,6,9,'#ffdf9d50')
-for(let x of [-9,-3,0,3,9])floor(x,-4.5,.062,9,white)
-for(let z of [-4.5,4.5])floor(-9,z,18,.09,white)
-for(let z=-4.5;z<=4.51;z+=.3)line(proj(0,1.45,z),proj(0,2.5,z),1,'#06143199')
-for(let y=1.45;y<2.5;y+=.15)line(proj(0,y,-4.5),proj(0,y,4.5),1,ink)
-line(proj(0,2.5,-4.5),proj(0,2.5,4.5),6,white)
-for(let z of [-4.5,4.5]){line(proj(0,0,z),proj(0,2.7,z),13,'#153972');line(proj(0,2.6,z),proj(0,3.2,z),3,red)}
-}
+
 // Joint positions in local court pixels. Each leg solves hip-to-ankle distance.
 function player(p,i,preview=false){
  const id=i<3?lineup[i]:i,dir=i<3?1:-1
- let [X,Y]=proj(...p),k=24/(24-p[2]),team=i<3?mint:colors[level]
- let skin=['#bd7552','#f6bc93','#eb9e72','#ffd0a2','#a56852','#e7a076'][id]
- let hair=['#eef7ff','#263555','#fa5347','#ffe080','#49366a','#172338'][id]
- let jersey=i<3?'#122336':team,trim=i<3?team:white
+ let [X,Y]=proj(...p),k=24/(24-p[2]),team=i<3?kits[profile.kit][3]:colors[level]
+ const appearance=i<3&&id>=5?id+1:id
+ let skin=['#bd7552','#f6bc93','#eb9e72','#ffd0a2','#a56852','#e7a076','#eb9e72','#efb895'][appearance]
+ let hair=['#eef7ff','#263555','#fa5347','#ffe080','#49366a','#172338','#eb5028','#172955'][appearance]
+ let jersey=i<3?kits[profile.kit][2]:team,trim=i<3?team:white
  if(preview){X=Y=0;k=1}
  const air=lift(p),rise=air*61*(p.vertical||1.30)
  let dig=(i===3&&phase==='receive'?clamp(1-(dur-t)*2,0,1):p.dig?Math.min(1,p.dig*7):0)
@@ -671,7 +676,7 @@ if(fireball&&trail.length){
 }
 drawOrb(x,y,clock*(fireball?17:6));c.restore()
 if(flash>0)rect(0,0,1440,810,'rgba(100,255,221,'+flash+')')
-if(!verticalScreen.matches){rect(410,20,620,68,ink);rect(603,20,78,68,mint);rect(759,20,78,68,colors[level]);label('VENOMS',506,65,31);label(teams[level],932,65,30);label(score[0],642,70,45,ink);label(score[1],798,70,45);label('VS',720,64,24);label(tut?'TRAINING':'FIRST TO 5',720,114,18)}
+if(!verticalScreen.matches)board()
  boomBanner()
  if(!verticalScreen.matches&&timer>0&&!(tut&&notice)&&!(!tut&&impact?.boom&&!reducedMotion&&msg===impact.title)){
   rect(514,132,412,50,ink);label(msg,720,167,29,msg.startsWith('BOOM')||msg.endsWith(' SP')?gold:mint)
@@ -754,7 +759,7 @@ function phoneScore(caption){
   phase==='serve'&&!server?(heldBy===null?'Hold Toss for height • Release to toss':'Release, jump, then tap Spike'):
   phase==='serve'?'Glide into position':phase==='dig'?'Get under the ball and tap Bump':
   phase==='toss'||phase==='spike'?'Jump and tap Spike near the ball':phase==='block'?'Tap Block at the net':''
- const values=[score[0],score[1],teams[level],tut?'TRAINING':'FIRST TO 5',paused?'PAUSED':caption,hint]
+ const values=[score[0],score[1],opponent,tut?'TRAINING':'FIRST TO 5',paused?'PAUSED':caption,hint]
  for(let i=0;i<values.length;i++){
   const text=String(values[i])
   if(pocket[i].textContent!==text)pocket[i].textContent=text
@@ -777,6 +782,7 @@ for(const target of [document.getElementById('court'),strike]){
 }
 function keyName(e){return e.code==='ArrowLeft'?'a':e.code==='ArrowRight'?'d':e.key.toLowerCase()}
 onkeydown=e=>{
+ if(!club.hidden)return clubKeys(e)
  if(e.repeat)return
  if(opening){if(e.code==='Escape')skipIntro();else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();launch()}return}
  if(coachLine&&e.code==='KeyR'){repeatVoice();return}
