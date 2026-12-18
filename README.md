@@ -10,12 +10,12 @@ Use portrait or landscape. Drag the stick left or right and release to stop. Pus
 | --- | --- |
 | Move | Glide the stick, A / D or arrow keys |
 | Aim and toss | Hold Toss, left click or F, then release |
-| Receive a serve | Automatic after a two-second countdown |
-| Jump | Space, W or Up |
-| Spike | Click in the air |
-| Bump | Click on the ground |
-| Block | Q at the net |
-| Slide or float serve | X |
+| Opponent serve | Starts automatically after two seconds. Move into position and tap Bump to receive. |
+| Jump | Tap Jump, Space, W or Up |
+| Spike | Tap Spike or click in the air |
+| Bump | Tap Bump or click on the ground |
+| Block | Tap Block or press Q at the net |
+| Slide or float serve | Tap Slide or Float, or press X |
 | Replay tutorial line | R |
 | Pause | Esc |
 
