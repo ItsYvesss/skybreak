@@ -82,6 +82,7 @@ function home(){
  <div class="playbox">${btn('<div><small>Story  1 – '+(level+1)+'</small><strong>'+chapters[level]+'</strong></div>'+ico('next'),'storyPage()','chapter')}${btn(ico('ball')+'Match','modes()','yellow launchMatch')}</div>
  <div class="tinyLogo">${btn('<img src="logo.webp" alt="Play SKYBREAK intro">','replayIntro()')}</div>
  ${sessionOnly?'<div class="warning">Session only • Saving unavailable</div>':''}`)
+ if(typeof mountLocker==='function')mountLocker(club.querySelector('.scene'))
 }
 function modes(){
  const data=[['Story','book','Chapter 1 – '+(unlocked+1),'storyPage()',0],['Tournament','cup',profile.cup&&!profile.cup.winner?rounds[profile.cup.round]:'Skybreak Cup','cupPage()',1],['Quick Match','ball','Choose a rival','quickPage()',2],['Training','bolt','Learn the controls','train()',3]]

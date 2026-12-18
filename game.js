@@ -12,10 +12,29 @@ function resolution(w){
 }
 // One hardware-decodable stream keeps all 600 frames in sync with the beat.
 // If the codec or connection can't keep up, switch once to the live renderer.
+const soundBtn=document.getElementById('introSound')
+let soundOn=false,liveFilmStart=0
+function introAudio(enabled){
+ soundOn=enabled
+ movie.muted=music.muted=!enabled
+ soundBtn.setAttribute('aria-pressed',String(enabled))
+ soundBtn.querySelector('span').textContent=enabled?'Sound on':'Sound off'
+}
+function toggleIntroSound(){
+ if(!opening)return
+ introAudio(!soundOn)
+ if(soundOn){
+  const current=movie.hidden?music:movie,id=runId
+  if(current===music)music.currentTime=Math.min(10,(performance.now()-liveFilmStart)/1000)
+  current.play().catch(()=>{if(id===runId)introAudio(false)})
+ }
+}
 function launch(){
  if(started)return
  started=true;skip.hidden=false;gate.hidden=true;menu.hidden=true
  const id=++runId
+ soundBtn.hidden=false
+ introAudio(true)
  let fallback=false,timer
  function stopWatch(){clearTimeout(timer)}
  function renderLive(){
@@ -24,14 +43,14 @@ function launch(){
   const offset=movie.currentTime||0
   movie.pause();movie.hidden=true
   resolution(960)
-  const zero=performance.now()-offset*1000
+  const zero=liveFilmStart=performance.now()-offset*1000
   music.currentTime=offset
-  music.play().catch(()=>{})
+  if(soundOn)music.play().catch(()=>{if(id===runId)introAudio(false)})
   function frame(now){
    if(id!==runId)return
    const seconds=Math.max(offset,(now-zero)/1000)
    if(seconds>=10){skipIntro(true);return}
-   if(!music.paused&&music.readyState>=2&&Math.abs(music.currentTime-seconds)>.2)music.currentTime=seconds
+   if(Math.abs(music.currentTime-seconds)>.2&&(!music.paused||soundOn))music.currentTime=seconds
    film(seconds)
    requestAnimationFrame(frame)
   }
@@ -48,7 +67,13 @@ function launch(){
  if(movie.error||!movie.canPlayType('video/mp4')){renderLive();return}
  movie.hidden=false;movie.currentTime=0
  watch()
- movie.play().catch(renderLive)
+ movie.play().catch(error=>{
+  if(id!==runId||fallback)return
+  if(error.name!=='NotAllowedError'){renderLive();return}
+  // Mobile browsers can require a gesture for audio. Keep the film rolling.
+  introAudio(false)
+  movie.play().catch(renderLive)
+ })
 }
 const mint='#54ffc0',ink='#081526',white='#fff',red='#ff5165',teams=['EMBER','FROST','ECLIPSE'],colors=[red,'#559eff','#bd72ff'],stories=['First night under the lights. Ember keeps serving at you. Get the first touch up and trust your setter to set it back.','Frost has read every approach on film. Run under the set and swing above the net to beat their defense.','Championship night. One last rival stands between Venoms and the trophy. Bring it home, number 10.']
 let level=0,unlocked=0,auto=false,keys={},audio,playing=false,paused=false,score,phase,t,dur,start,end,height,ball=[0,1,0],trail=[],players,clock=0,power,combo,flash=0,msg='',timer=0,shake=0,server
@@ -59,7 +84,7 @@ function skipIntro(reveal=false){
  if(reveal&&!movie.hidden&&movie.readyState>=2)c.drawImage(movie,0,0,1440,810)
  ++runId;opening=false;movie.pause();movie.hidden=true
  movie.onended=movie.onwaiting=movie.onerror=movie.onplaying=null
- music.pause();gate.hidden=skip.hidden=true;home()
+ music.pause();soundBtn.hidden=gate.hidden=skip.hidden=true;home()
  if(reveal&&menu.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
  for(const layer of [club])layer.animate([
   {clipPath:'polygon(-21% 0,-1% 0,-21% 100%,-21% 100%)',transform:'scale(1.055)'},
@@ -801,7 +826,7 @@ function keyName(e){return e.code==='ArrowLeft'?'a':e.code==='ArrowRight'?'d':e.
 onkeydown=e=>{
  if(!club.hidden)return clubKeys(e)
  if(e.repeat)return
- if(opening){if(e.code==='Escape')skipIntro();else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();launch()}return}
+ if(opening){if(e.code==='Escape')skipIntro();else if((e.code==='Space'||e.code==='Enter')&&e.target!==skip&&e.target!==soundBtn){e.preventDefault();toggleIntroSound()}return}
  if(coachLine&&e.code==='KeyR'){repeatVoice();return}
  if(inSkills&&e.code==='Escape'){leaveSkills();return}
  if(!playing)return

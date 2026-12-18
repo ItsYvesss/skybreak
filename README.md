@@ -32,7 +32,7 @@ The fifth upgrade unlocks Boom Jump. Jump normally and hit near your peak with t
 
 ## Clubhouse
 
-The locker room opens directly. Tap the SKYBREAK logo or choose Options → Play intro to replay the ten-second film with music. Match opens Story, Tournament, Quick Match and Training.
+The ten-second intro starts automatically and opens the locker room when it ends. If the browser blocks sound, tap Sound off to enable it. Use Skip or Escape to enter the locker room immediately. Tap the SKYBREAK logo or choose Options → Play intro to replay the ten-second film with music. Match opens Story, Tournament, Quick Match and Training.
 
 * Win against Ember, Frost and Eclipse in order to finish Story. Quick Match lets you practice against any of them without changing chapter progress.
 * You start with 100 coins. The tournament costs 100 coins to unlock once. Win three matches in the eight-team bracket to take the cup. After a loss or a title, start another bracket for free.

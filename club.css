@@ -231,8 +231,46 @@
 }
 @media(prefers-reduced-motion:reduce){#club *{transition:none!important;animation:none!important}}
 
-#club .scene:before{content:"";position:absolute;inset:0;background:inherit;mask-image:radial-gradient(ellipse 14cqh 11cqh at 50% 10%,black 42%,transparent 98%);transform-origin:50% 18%;animation:ruffle 4s ease-in-out alternate infinite}
-@keyframes ruffle{0%{transform:rotate(-.2deg)}46%{transform:rotate(.28deg) scaleY(1.009)}68%{transform:rotate(-.33deg)}100%{transform:rotate(.34deg) scaleY(1.016)}}
-@media(max-aspect-ratio:4/5){#club .scene:before{mask-image:radial-gradient(ellipse 11cqh 9cqh at 50% 16%,black 42%,transparent 98%);transform-origin:50% 22%}}
-@media(prefers-reduced-motion:reduce){#club .scene:before,#club .glint:after,#club .glint:before{animation:none}}
-
+/* Keep the joint rig registered to the locker room at every crop. */
+#club .scene{overflow:hidden;pointer-events:none}
+.lockerRig{position:absolute;width:200cqh;height:100%;left:50%;top:0;translate:-50% 0}
+@media(min-aspect-ratio:2/1){.lockerRig{width:100%;height:50cqw;top:11%;translate:-50% -11%}}
+@media(max-aspect-ratio:4/5){.lockerRig{width:152cqh;height:76%;top:8.4%}}
+.lockerRig div{position:absolute;inset:0;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.lockerRig canvas{position:absolute;inset:auto;display:block}
+.lockerRig .torsoIdle{animation-name:chest;animation-duration:4.4s}
+.lockerRig .nodIdle{animation-name:focusIdle;animation-duration:8.8s}
+.lockerRig .blinkIdle{animation-name:blink;animation-duration:7.6s;opacity:0}
+.lockerRig .locks{animation-name:lockerWind;animation-duration:2.65s}
+.lockerRig .sweepL{--start:6deg;--end:-3deg;animation-delay:-.52s}
+.lockerRig .sweepR{--start:-4deg;--end:4deg;animation-delay:-.14s}
+.lockerRig .napeL{--start:5deg;--end:-5deg;animation-delay:-.22s;animation-duration:2.35s}
+.lockerRig .napeR{--start:5deg;--end:-4deg;animation-delay:-.75s;animation-duration:2.9s}
+.lockerRig .crownL{--start:4deg;--end:-4deg;animation-delay:-.84s}
+.lockerRig .crownR{--start:-4deg;--end:4deg;animation-delay:-.67s}
+.lockerRig .crestWind{--start:-7deg;--end:4deg;animation-delay:-1s;animation-duration:2.1s}
+.lockerRig .templeWind{--start:3deg;--end:-2deg;animation-delay:-1.1s}
+.lockerRig .bangWind{--start:3deg;--end:-3deg;animation-delay:-.79s;animation-duration:2.3s}
+@keyframes chest{
+ 0%,100%{transform:rotate(-.3deg) scale(.998,.997)}
+ 41%{transform:rotate(.36deg) scale(1.008,1.013)}
+ 60%{transform:rotate(.32deg) scale(1.007,1.01)}
+}
+@keyframes focusIdle{
+ 0%,100%{transform:rotate(-1.3deg)}
+ 24%{transform:rotate(1.6deg) translateY(-.2%)}
+ 46%{transform:rotate(1deg) translateY(.22%)}
+ 65%{transform:rotate(-1.8deg) translateY(-.15%)}
+ 85%{transform:rotate(-1.1deg)}
+}
+@keyframes lockerWind{
+ 0%,100%{transform:rotate(var(--start))}
+ 40%{transform:rotate(var(--end))}
+ 65%{transform:rotate(.6deg)}
+ 76%{transform:rotate(-.6deg)}
+}
+@keyframes blink{
+ 0%,24%,26.6%,71%,73.8%,100%{opacity:0}
+ 24.6%,26%,71.6%,73%{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.lockerRig{display:none}}

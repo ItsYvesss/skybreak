@@ -54,7 +54,12 @@ nav button:active{transform:scale(.94);background:#ffdc72;color:#001b37}
 #strike svg{width:3.38cqw;height:3.38cqw}
 #court{cursor:pointer}
 #exit{position:absolute;top:2%;left:2%}
-#skip{position:absolute;right:2%;top:8%;padding:.65cqw 1.35cqw;font-size:1.16cqw;letter-spacing:.12cqw;background:#061524aa;color:white;border-color:#98eff787}
+#skip,#introSound{position:absolute;right:2.5%;top:8%;padding:.65cqw 1.35cqw;font-size:clamp(12px,1.16cqw,20px);min-height:36px;letter-spacing:.12cqw;background:#061524ca;color:white;border-color:#98eff787}
+#introSound{left:2.5%;right:auto;display:flex;align-items:center;gap:.7em}
+#introSound[hidden]{display:none}
+#introSound svg{width:1.25em;height:1.25em;color:#54ffc0}
+#introSound[aria-pressed=true] .silent,#introSound[aria-pressed=false] .waves{display:none}
+@media(max-aspect-ratio:4/5){main #introSound,main #skip{top:4cqw;font-size:3.15cqw;padding:2cqw 3cqw;min-height:11cqw}main #introSound{left:5cqw}}
 #coach{position:absolute;right:2%;top:13%;z-index:3;background:#071423df;padding:.28cqw;transform:skew(-6deg)}
 #coach button{font-size:1.1cqw;padding:.85cqw 1cqw;transform:none;margin:.1cqw}
 #coach .voice[aria-pressed=true]{color:#54ffc0;background:#123633}
@@ -64,7 +69,7 @@ nav button:active{transform:scale(.94);background:#ffdc72;color:#001b37}
 #movie{position:absolute;inset:0;width:100%;height:100%;background:#040b19;pointer-events:none}
 </style><link rel="stylesheet" href="skills.css"><link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="players.css"><main>
 <canvas id="court" width=1440 height=810></canvas>
-<video id="movie" src="opening.mp4" preload="none" playsinline disablepictureinpicture hidden></video>
+<video id="movie" src="opening.mp4" preload="auto" playsinline disablepictureinpicture hidden></video>
 <div id=hud hidden><button id=pause aria-label="Pause or resume" onclick="freeze()">Ⅱ</button><button id=exit onclick="home()">MENU</button>
 <button id="skillHUD" hidden onclick="showSkills()">SKILLS</button>
 <div id="pocketScore">
@@ -92,5 +97,6 @@ nav button:active{transform:scale(.94);background:#ffdc72;color:#001b37}
 </div>
 <article id=gate hidden><small><b>YVZ</b>　 /　 VOLLEYBALL　 3 × 3</small><h1 class="brand"><img src="logo.webp" alt="SKYBREAK"></h1>
 <button class=go onclick="launch()">▶　 START WITH SOUND</button><button onclick="skipIntro()">ENTER SILENTLY</button></article>
+<button id="introSound" hidden aria-pressed="false" onclick="toggleIntroSound()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="silent" d="M16 9l6 6m0-6-6 6"/></svg><span>Sound off</span></button>
 <button id=skip hidden onclick="skipIntro()">SKIP　›</button>
-</main><div id="club" hidden></div><script src="film.js"></script><script src="skills.js"></script><script src="game.js"></script><script src="club.js"></script><script src="players.js"></script><script>skipIntro()</script></html>
+</main><div id="club" hidden></div><script src="film.js"></script><script src="skills.js"></script><script src="game.js"></script><script src="club.js"></script><script src="players.js"></script><script src="locker.js"></script><script>launch()</script></html>
