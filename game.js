@@ -1,4 +1,19 @@
-const sheet=new Image(),music=new Audio('flight.mp3')
+// Original ten-second cinematic intro score, generated locally without external assets.
+function introScore(){
+ const rate=22050,n=rate*10,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const tag=(p,t)=>{for(let i=0;i<t.length;i++)v.setUint8(p+i,t.charCodeAt(i))};
+ tag(0,'RIFF');v.setUint32(4,36+n*2,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,n*2,true);
+ const chords=[[57,60,64,69],[53,57,60,65],[60,64,67,72],[55,59,62,67]],mel=[69,72,76,72,69,72,77,76,67,72,76,79,74,71,74,79,81,76,84,81],hz=m=>440*2**((m-69)/12),sin=Math.sin,tau=2*Math.PI;
+ let seed=17;
+ for(let i=0;i<n;i++){const t=i/rate,b=Math.floor(t/.5),q=t% .5,ch=chords[Math.min(3,Math.floor(t/2.5))],f=hz(mel[b]),p=sin(tau*f*q)+.24*sin(tau*f*2*q)+.09*sin(tau*f*3*q);
+ let x=.22*p*Math.min(1,q/.012)*Math.exp(-q*5);
+ for(const m of ch)x+=.045*sin(tau*hz(m)*t)*Math.min(1,t/2)*(.5+t/10);
+ if(t>2.5){const k=t%.5;x+=.28*sin(tau*(52*k+5*(1-Math.exp(-k*35))))*Math.exp(-k*16);seed=(Math.imul(seed,1664525)+1013904223)>>>0;const h=t%.25;x+=.055*(seed/2147483648-1)*Math.exp(-h*48)*Math.min(1,t/6)}
+ if(t>7.5)x+=.13*sin(tau*hz(ch[0]-12)*t)*Math.min(1,(t-7.5)*2);
+ x*=Math.min(1,t/.04,(10-t)/.65);v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,x))*32767),true)}
+ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))
+}
+const sheet=new Image(),music=new Audio(typeof Blob==='function'&&typeof URL.createObjectURL==='function'?introScore():'flight.mp3')
 sheet.src='roster.webp'
 const poses=[[10,105,366,492],[437,0,405,539],[844,153,399,442],[50,608,300,646],[415,600,410,625],[830,766,400,488]]
 let opening=true,started=false,runId=0
@@ -16,7 +31,7 @@ const soundBtn=document.getElementById('introSound')
 let soundOn=false,liveFilmStart=0
 function introAudio(enabled){
  soundOn=enabled
- movie.muted=music.muted=!enabled
+ movie.muted=true;music.muted=!enabled
  soundBtn.setAttribute('aria-pressed',String(enabled))
  soundBtn.querySelector('span').textContent=enabled?'Sound on':'Sound off'
 }
@@ -24,8 +39,8 @@ function toggleIntroSound(){
  if(!opening)return
  introAudio(!soundOn)
  if(soundOn){
-  const current=movie.hidden?music:movie,id=runId
-  if(current===music)music.currentTime=Math.min(10,(performance.now()-liveFilmStart)/1000)
+  const current=music,id=runId
+  music.currentTime=movie.hidden?Math.min(10,(performance.now()-liveFilmStart)/1000):movie.currentTime
   current.play().catch(()=>{if(id===runId)introAudio(false)})
  }
 }
@@ -62,8 +77,8 @@ function launch(){
  }
  movie.onended=()=>{if(id===runId&&!fallback)skipIntro(true)}
  movie.onerror=renderLive
- movie.onwaiting=watch
- movie.onplaying=stopWatch
+ movie.onwaiting=()=>{music.pause();watch()}
+ movie.onplaying=()=>{stopWatch();if(soundOn){music.currentTime=movie.currentTime||0;music.play().catch(()=>{if(id===runId)introAudio(false)})}}
  if(movie.error||!movie.canPlayType('video/mp4')){renderLive();return}
  movie.hidden=false;movie.currentTime=0
  watch()
